@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExamDuty — إدارة حراسة الاختبارات</title>
+<style>
+:root {
+  --bg: #f0f4fc;
+  --card: #ffffff;
+  --ink: #141e33;
+  --muted: #5d6c87;
+  --line: #dfe7f5;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --indigo: #4f46e5;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --orange: #d97706;
+  --orange-soft: #fffbeb;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --purple: #7c3aed;
+  --shadow: 0 10px 28px -5px rgba(20, 30, 51, 0.07), 0 4px 10px -4px rgba(20, 30, 51, 0.04);
+  --shadow-hover: 0 18px 35px -8px rgba(37, 99, 235, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 0% 0%, #e0eaff 0%, transparent 45%),
+              radial-gradient(circle at 100% 100%, #ede9fe 0%, transparent 45%),
+              var(--bg);
+  background-attachment: fixed;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.65;
+}
+button, input, select { font: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, var(--blue), var(--indigo));
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
+}
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.secondary { background: #e8eef9; color: #2b3b59; box-shadow: none; }
+.secondary:hover { background: #dce5f5; box-shadow: 0 4px 12px rgba(43, 59, 89, 0.1); }
+.danger { background: var(--red-soft); color: var(--red); box-shadow: none; }
+.danger:hover { background: #fee2e2; }
+.success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22); }
+.warning-btn { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22); }
+.outline { background: #fff; color: var(--blue); border: 1.5px solid #bfdbfe; box-shadow: none; }
+.outline:hover { background: var(--blue-soft); border-color: var(--blue); }
+.small { font-size: 12px; padding: 6px 11px; border-radius: 9px; }
+
+.app { max-width: 1500px; margin: auto; padding: 24px; }
+
+/* Header */
+.top {
+  background: linear-gradient(125deg, #1e3a8a 0%, #2563eb 50%, #6d28d9 100%);
+  color: white;
+  border-radius: 26px;
+  padding: 28px 34px;
+  box-shadow: 0 20px 40px -10px rgba(30, 58, 138, 0.32);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.top::before, .top::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+.top::before { width: 320px; height: 320px; left: -60px; top: -140px; }
+.top::after { width: 180px; height: 180px; left: 160px; bottom: -90px; }
+.top h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
+.top p { margin: 0; color: #dbeafe; font-size: 15px; }
+.brand-wrap { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+.brand-logo-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08));
+  border: 1.5px solid rgba(255,255,255,0.4);
+  display: grid;
+  place-items: center;
+  flex: none;
+  backdrop-filter: blur(8px);
+}
+.brand-name-en {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 2px 10px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+  color: #f0fdf4;
+}
+.top-badge {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 12px 18px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+}
+
+/* Navigation */
+.nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0; }
+.nav button {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  color: #475569;
+  border: 1px solid var(--line);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  padding: 11px 18px;
+}
+.nav button:hover { background: #fff; color: var(--blue); border-color: #bfdbfe; }
+.nav button.active {
+  background: linear-gradient(135deg, var(--blue), var(--indigo));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.view { display: none; animation: fadeIn 0.28s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Stats Cards */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.stat::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  left: -25px;
+  bottom: -35px;
+  opacity: 0.12;
+}
+.stat.s-blue::after { background: var(--blue); }
+.stat.s-green::after { background: var(--green); }
+.stat.s-purple::after { background: var(--purple); }
+.stat.s-orange::after { background: var(--orange); }
+.stat .k { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.stat .v { font-size: 32px; font-weight: 900; margin-top: 6px; color: var(--ink); }
+.stat .sub-v { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* Panels & Forms */
+.panel, .day-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.panel { padding: 24px; margin-bottom: 18px; }
+.panel h2, .panel h3 { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.formrow { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+.formrow input, .formrow select, .control {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 170px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.formrow input:focus, .settingbox input:focus, .quota-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
+}
+.formrow input { flex: 1; }
+.quota-input {
+  width: 82px;
+  padding: 6px 8px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  text-align: center;
+  font-weight: 700;
+  background: #f8fafc;
+}
+
+/* Notices */
+.notice {
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin: 14px 0;
+  font-size: 14px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.notice.info { background: var(--blue-soft); color: #1e40af; border-color: #bfdbfe; }
+.notice.warn { background: var(--orange-soft); color: #92400e; border-color: #fde68a; }
+.notice.good { background: var(--green-soft); color: #065f46; border-color: #a7f3d0; }
+.notice.bad { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+
+/* Tables */
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 600px; background: #fff; }
+th, td { text-align: right; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { background: #f8fafc; color: #475569; font-size: 13px; font-weight: 700; white-space: nowrap; }
+tr:hover td { background: #f8fbff; }
+tr:last-child td { border-bottom: 0; }
+
+/* Pills & Badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pill.green { background: var(--green-soft); color: var(--green); border: 1px solid #a7f3d0; }
+.pill.orange { background: var(--orange-soft); color: var(--orange); border: 1px solid #fde68a; }
+.pill.red { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+.pill.blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+.pill.purple { background: #f3e8ff; color: var(--purple); border: 1px solid #ddd6fe; }
+
+/* Schedule Grid */
+.day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.day-card { padding: 18px; break-inside: avoid; border-top: 4px solid var(--blue); }
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+.day-head h3 { margin: 0; font-size: 18px; color: #1e3a8a; }
+.shift-block { min-width: 0; margin-bottom: 14px; }
+.shift-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.shift-title.morning-bar { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.shift-title.evening-bar { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.room-table { min-width: 0; font-size: 13px; }
+.room-table th, .room-table td { padding: 8px 8px; }
+.room-table select {
+  max-width: 155px;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 7px;
+  background: white;
+  font-size: 12px;
+}
+.room-table .teacher { font-weight: 700; }
+
+/* Room Management Cards */
+.room-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.room-card-item {
+  background: #f8fafc;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.18s;
+}
+.room-card-item:hover { border-color: #93c5fd; background: #fff; box-shadow: 0 6px 16px rgba(37,99,235,0.08); }
+.shift-toggles { display: flex; gap: 6px; }
+.shift-toggle-btn {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #64748b;
+  box-shadow: none;
+}
+.shift-toggle-btn.active-m { background: #d1fae5; color: #065f46; border-color: #34d399; }
+.shift-toggle-btn.active-e { background: #dbeafe; color: #1e40af; border-color: #60a5fa; }
+
+.empty { padding: 28px; text-align: center; color: var(--muted); background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; }
+.footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 20px; }
+.mini { font-size: 12.5px; color: var(--muted); }
+.actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.settingbox { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.settingbox label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 600; }
+.settingbox input { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 11px; padding: 11px; outline: none; }
+.hide { display: none !important; }
+.ico { width: 18px; height: 18px; display: inline-block; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.section-title { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.section-title h2 { margin: 0 0 3px; }
+.section-title p { margin: 0; }
+.section-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+}
+.section-icon .ico { width: 25px; height: 25px; }
+.import-tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin: 10px 0 14px; }
+.import-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.22);
+  transition: 0.18s;
+}
+.import-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+/* Print Only Elements */
+.print-heading { display: none; }
+.teacher-matrix-print { display: none; }
+
+@media(max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .day-grid { grid-template-columns: 1fr; }
+  .top { padding: 20px; flex-direction: column; align-items: flex-start; }
+  .top h1 { font-size: 22px; }
+  .app { padding: 12px; }
+  .settingbox { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   إعدادات الطباعة الخفيفة السريعة A3 (صفحة واحدة للوحة الإعلانات)
+   ========================================================= */
+@media print {
+  @page {
+    size: A3 landscape;
+    margin: 6mm;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .app {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  /* إخفاء الشعار والواجهات والأزرار والجداول الإضافية تماماً عند الطباعة */
+  .top, .brand-wrap, .brand-logo-box, .nav, .no-print, .footer, #scheduleContent, #scheduleStatus {
+    display: none !important;
+  }
+  .view {
+    display: none !important;
+  }
+  #schedule.view {
+    display: block !important;
+  }
+  .panel {
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+  /* ترويسة لوحة الإعلانات */
+  .print-heading {
+    display: block !important;
+    text-align: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 2.5mm;
+    margin-bottom: 2.5mm;
+  }
+  .print-heading #printInstitution {
+    font-size: 13pt;
+    font-weight: 800;
+  }
+  .print-heading h1 {
+    font-size: 16pt;
+    margin: 1mm 0;
+    font-weight: 900;
+  }
+  .print-subtitle {
+    font-size: 9.5pt;
+    color: #222;
+  }
+  /* جدول الأساتذة والتوقيت والقاعات فقط */
+  .teacher-matrix-print {
+    display: block !important;
+    width: 100% !important;
+  }
+  .teacher-matrix-print .matrix-legend {
+    font-size: 8.5pt;
+    margin-bottom: 2mm;
+    text-align: center;
+    color: #111;
+  }
+  .teacher-matrix-print table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+  .teacher-matrix-print th,
+  .teacher-matrix-print td {
+    border: 1px solid #222 !important;
+    text-align: center !important;
+    padding: 1.4mm 1mm !important;
+    line-height: 1.15 !important;
+    background: #fff !important;
+    color: #000 !important;
+    overflow-wrap: break-word !important;
+  }
+  .teacher-matrix-print th {
+    background: #eaeef5 !important;
+    font-weight: 800 !important;
+    font-size: 8.5pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .teacher-matrix-print .teacher-name {
+    text-align: right !important;
+    font-weight: 800 !important;
+    width: 18% !important;
+    padding-right: 2mm !important;
+  }
+  .teacher-matrix-print .room-cell {
+    font-weight: 800 !important;
+    font-size: 9.5pt !important;
+  }
+  .teacher-matrix-print .sub-cell {
+    font-size: 7.5pt !important;
+    line-height: 1.1 !important;
+  }
+  .teacher-matrix-print tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="i-door" viewBox="0 0 24 24"><path d="M4 21h16M6 21V3h12v18M10 12h.01"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></symbol>
+ <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></symbol>
+ <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/><path d="M18 12h.01"/></symbol>
+ <symbol id="i-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/><path d="m8 12 5 6m0-6-5 6"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 4 4 4L9 19l-5 1 1-5Z"/><path d="m14 6 4 4"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/></symbol>
+ <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></symbol>
+ <symbol id="i-examduty-logo" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/><path d="M15 15h18M15 24h13M15 33h18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="24" r="4.5" fill="#34d399" stroke="#ffffff" stroke-width="1.6"/></symbol>
+</svg>
+
+<div class="app">
+<header class="top no-print">
+ <div class="brand-wrap">
+  <div class="brand-logo-box" title="ExamDuty">
+   <svg style="width:42px;height:42px;display:block;"><use href="#i-examduty-logo"/></svg>
+  </div>
+  <div>
+   <span class="brand-name-en">ExamDuty</span>
+   <h1 id="schoolTitle">إدارة حراسة الاختبارات</h1>
+   <p>نظام ذكي لتوزيع الأساتذة والقاعات • من الأحد إلى الخميس </p>
+  </div>
+ </div>
+ <div class="top-badge">
+  <svg class="ico" style="width:32px;height:32px;"><use href="#i-calendar"/></svg>
+  <div>
+   <div style="font-size:12px;opacity:.85">إجمالي الحراسات الأسبوعية</div>
+   <div style="font-weight:800;font-size:17px" id="headerTotalSlots">195 حراسة</div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav no-print">
+ <button class="active" data-view="home"><svg class="ico"><use href="#i-home"/></svg> الرئيسية</button>
+ <button data-view="teachers"><svg class="ico"><use href="#i-users"/></svg> الأساتذة والتكليفات</button>
+ <button data-view="reserves"><svg class="ico"><use href="#i-shield"/></svg> أساتذة الاحتياط</button>
+ <button data-view="rooms"><svg class="ico"><use href="#i-door"/></svg> القاعات </button>
+ <button data-view="schedule"><svg class="ico"><use href="#i-calendar"/></svg> جدول الحراسة</button>
+ <button data-view="settings"><svg class="ico"><use href="#i-settings"/></svg> الإعدادات والنسخ الاحتياطي</button>
+</nav>
+
+<main>
+<!-- الرئيسية -->
+<section class="view active" id="home">
+ <div class="stats">
+  <div class="stat s-blue"><div class="k">الأساتذة الأساسيون</div><div class="v" id="statTeachers">0</div><div class="sub-v">متاحون للتوزيع</div></div>
+  <div class="stat s-green"><div class="k">أساتذة الاحتياط</div><div class="v" id="statReserves">0</div><div class="sub-v">لتعويض الغيابات</div></div>
+  <div class="stat s-purple"><div class="k">قاعات الصباح / المساء</div><div class="v" id="statRooms">19 / 20</div><div class="sub-v">39 قاعة يومياً</div></div>
+  <div class="stat s-orange"><div class="k">الأماكن غير المغطاة</div><div class="v" id="statGaps">—</div><div class="sub-v">في الجدول الحالي</div></div>
+ </div>
+
+ <div class="panel">
+  <div class="row between">
+   <div>
+    <h2>مرحباً بك في لوحة التحكم الذكية</h2>
+    <div class="muted">أضف الأساتذة وحدد الحد الأقصى لتكليفات كل أستاذ (اختياري)، ثم ولّد الجدول بضغطة زر.</div>
+   </div>
+   <button onclick="go('teachers')"><svg class="ico"><use href="#i-users"/></svg> إدارة الأساتذة</button>
+  </div>
+  <div class="notice info">
+   <svg class="ico"><use href="#i-sparkles"/></svg>
+   <span><b>نظام التناوب الذكي:</b> يتم التوزيع بالتناوب بين الصباح والمساء مع احترام الحد الأقصى لتكليفات كل أستاذ، ومنع تكليف أي أستاذ بفترتين في نفس اليوم.</span>
+  </div>
+  <div id="coverageMessage" class="notice warn">لم يتم إنشاء جدول بعد.</div>
+  <div class="row">
+   <button onclick="generateSchedule(false)"><svg class="ico"><use href="#i-calendar"/></svg> إنشاء / إعادة إنشاء الجدول</button>
+   <button class="warning-btn" onclick="generateSchedule(true)"><svg class="ico"><use href="#i-refresh"/></svg> إعادة برمجة التكليفات تلقائياً</button>
+   <button class="secondary" onclick="go('schedule')"><svg class="ico"><use href="#i-calendar"/></svg> عرض جدول الحراسة</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>توزيع الفترات والقاعات المعتمد</h3>
+  <div class="row">
+   <span class="pill green">صباحية: 08:00 – 12:00 (<b id="homeMorningCount">19</b> قاعة)</span>
+   <span class="pill blue">مسائية: 13:00 – 17:00 (<b id="homeEveningCount">20</b> قاعة)</span>
+   <span class="pill orange">أيام العمل: الأحد – الخميس (5 أيام)</span>
+  </div>
+  <p class="mini" style="margin-top:10px">يمكنك تعديل القاعات النشطة في كل فترة من تبويب «القاعات»، أو تعديل سقف التكليفات لكل أستاذ من تبويب «الأساتذة».</p>
+ </div>
+</section>
+
+<!-- الأساتذة -->
+<section class="view" id="teachers">
+ <div class="panel">
+  <div class="section-title">
+   <span class="section-icon"><svg class="ico"><use href="#i-users"/></svg></span>
+   <div>
+    <h2>إدارة الأساتذة وعدد التكليفات</h2>
+    <p class="muted">حدد الحد الأقصى لتكليفات كل أستاذ في الأسبوع، ثم اضغط على «إعادة برمجة التكليفات تلقائياً» لتطبيق التعديلات.</p>
+   </div>
+  </div>
+
+  <form class="formrow" id="teacherForm">
+   <input id="teacherName" placeholder="اكتب اسم الأستاذ" required>
+   <input id="teacherMax" type="number" min="0" max="10" placeholder="الحد الأقصى للتكليفات (اختياري)" style="max-width:230px">
+   <button type="submit"><svg class="ico"><use href="#i-plus"/></svg> إضافة أستاذ</button>
+  </form>
+
+  <div class="import-tools">
+   <label class="import-btn"><svg class="ico"><use href="#i-upload"/></svg> استيراد من Excel<input type="file" id="teacherExcelFile" accept=".xlsx,.xlsm" hidden></label>
+   <button type="button" class="secondary" onclick="downloadTeacherTemplate()"><svg class="ico"><use href="#i-file"/></svg> نموذج Excel</button>
+   <button type="button" class="outline" onclick="exportTeachersExcel()"><svg class="ico"><use href="#i-download"/></svg> تصدير القائمة XLSX</button>
+   <button type="button" class="warning-btn" onclick="autoBalanceQuotas()"><svg class="ico"><use href="#i-sparkles"/></svg> توزيع الحصص بالتساوي تلقائياً</button>
+   <button type="button" class="success" onclick="generateSchedule(true)"><svg class="ico"><use href="#i-refresh"/></svg> إعادة برمجة الجدول وفق التكليفات</button>
+  </div>
+
+  <div class="notice info">
+   <span>يمكنك تعديل خانة <b>«الحد الأقصى للتكليفات»</b> لأي أستاذ مباشرة في الجدول أدناه (اتركه فارغاً للتوزيع التلقائي الحر، أو ضع رقماً مثل 3 أو 4 لتقييد تكليفاته).</span>
+  </div>
+  <div id="teacherList"></div>
+ </div>
+</section>
+
+<!-- الاحتياط -->
+<section class="view" id="reserves">
+ <div class="panel">
+  <div class="section-title">
+   <span class="section-icon"><svg class="ico"><use href="#i-shield"/></svg></span>
+   <div>
+    <h2>إدارة أساتذة الاحتياط</h2>
+    <p class="muted">يُستخدم هؤلاء الأساتذة لتعويض الغيابات الطارئة تلقائياً أو يدوياً.</p>
+   </div>
+  </div>
+  <form class="formrow" id="reserveForm">
+   <input id="reserveName" placeholder="اكتب اسم أستاذ الاحتياط" required>
+   <button type="submit"><svg class="ico"><use href="#i-plus"/></svg> إضافة أستاذ احتياط</button>
+  </form>
+  <div id="reserveList"></div>
+ </div>
+</section>
+
+<!-- القاعات -->
+<section class="view" id="rooms">
+ <div class="panel">
+  <div class="row between">
+   <div class="section-title">
+    <span class="section-icon"><svg class="ico"><use href="#i-door"/></svg></span>
+    <div>
+     <h2>إدارة القاعات لكل فترة</h2>
+     <p class="muted">الوضع الافتراضي: <b>19 قاعة</b> في الفترة الصباحية و<b>20 قاعة</b> في الفترة المسائية.</p>
+    </div>
+   </div>
+   <button class="outline small" onclick="resetDefaultRooms()"><svg class="ico"><use href="#i-refresh"/></svg> استعادة الافتراضي (19 صباحاً / 20 مساءً)</button>
+  </div>
+
+  <form class="formrow" id="roomForm">
+   <input id="roomNumber" type="number" min="1" step="1" placeholder="رقم القاعة الجديدة (مثلاً: 21)" required>
+   <button type="submit"><svg class="ico"><use href="#i-plus"/></svg> إضافة قاعة</button>
+  </form>
+
+  <div class="row" style="margin: 10px 0;">
+   <span class="pill green" id="roomSummaryMorning">صباحاً: 19 قاعة نشطة</span>
+   <span class="pill blue" id="roomSummaryEvening">مساءً: 20 قاعة نشطة</span>
+  </div>
+
+  <div id="roomList" class="room-grid-cards"></div>
+ </div>
+</section>
+
+<!-- جدول الحراسة -->
+<section class="view" id="schedule">
+ <div class="panel">
+  <div class="row between no-print">
+   <div>
+    <h2>جدول حراسة الاختبارات</h2>
+    <div class="muted">عند الطباعة، سيظهر <b>فقط جدول الأساتذة مع التوقيت ورقم القاعة</b> على مقاس <b>A3</b> لنشره في لوحة الإعلانات.</div>
+   </div>
+   <div class="actions">
+    <button class="warning-btn" onclick="generateSchedule(true)"><svg class="ico"><use href="#i-refresh"/></svg> إعادة برمجة التكليفات تلقائياً</button>
+    <button class="outline" onclick="exportScheduleExcel()"><svg class="ico"><use href="#i-excel"/></svg> تصدير Excel</button>
+    <button class="success" onclick="printPosterA3()"><svg class="ico"><use href="#i-printer"/></svg> طباعة لوحة الإعلانات (A3)</button>
+   </div>
+  </div>
+
+  <div class="print-heading">
+   <div id="printInstitution"></div>
+   <h1 id="printTitle">ExamDuty — جدول حراسة الاختبارات</h1>
+   <div class="print-subtitle">توزيع الأساتذة حسب الأيام والفترات والقاعات • الفترة الصباحية 08:00–12:00 • الفترة المسائية 13:00–17:00</div>
+  </div>
+
+  <div id="scheduleStatus" class="no-print"></div>
+  <div id="teacherMatrixPrint" class="teacher-matrix-print"></div>
+  <div id="scheduleContent" class="no-print"><div class="empty">لم يتم إنشاء الجدول بعد. أضف الأساتذة ثم اضغط «إنشاء الجدول».</div></div>
+ </div>
+</section>
+
+<!-- الإعدادات -->
+<section class="view" id="settings">
+ <div class="panel">
+  <h2>إعدادات المؤسسة</h2>
+  <div class="settingbox">
+   <div><label for="institution">اسم المؤسسة (يظهر في الطباعة)</label><input id="institution" placeholder="اسم المؤسسة"></div>
+   <div><label for="examTitle">عنوان الجدول</label><input id="examTitle" placeholder="ExamDuty — جدول حراسة الاختبارات"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button onclick="saveSettings()">حفظ الإعدادات</button></div>
+ </div>
+
+ <div class="panel">
+  <h2>النسخ الاحتياطي واسترجاع البيانات</h2>
+  <p class="muted">احفظ نسخة من الأساتذة والقاعات والتكليفات والجدول في ملف JSON، أو استرجع نسخة سابقة.</p>
+  <div class="row">
+   <button onclick="backupData()"><svg class="ico"><use href="#i-download"/></svg> تنزيل نسخة احتياطية</button>
+   <label class="secondary" style="padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px;">
+    <svg class="ico"><use href="#i-upload"/></svg> استرجاع نسخة
+    <input type="file" id="restoreFile" accept="application/json,.json" class="hide">
+   </label>
+  </div>
+  <div class="notice warn">تُحفظ البيانات تلقائياً في هذا المتصفح وعلى هذا الجهاز.</div>
+  <button class="danger" onclick="resetAll()"><svg class="ico"><use href="#i-trash"/></svg> مسح جميع البيانات</button>
+ </div>
+</section>
+</main>
+
+<div class="footer no-print">ExamDuty — طباعة سريعة A3 للوحة الإعلانات (الأساتذة + التوقيت + القاعات)</div>
+</div>
+
+<script>
+const KEY = 'exam_guard_manager_v2';
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+
+function createDefaultRooms() {
+  return Array.from({ length: 20 }, (_, i) => ({
+    num: i + 1,
+    morning: i + 1 <= 19,
+    evening: true
+  }));
+}
+
+const DEFAULT_STATE = {
+  institution: '',
+  examTitle: 'ExamDuty — جدول حراسة الاختبارات',
+  teachers: [],
+  reserves: [],
+  rooms: createDefaultRooms(),
+  schedule: null,
+  generatedAt: null,
+  nextStartGroup: 'A'
+};
+
+let state = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('exam_guard_manager_v1');
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const s = JSON.parse(raw);
+    const merged = { ...structuredClone(DEFAULT_STATE), ...s };
+    if (Array.isArray(merged.rooms) && typeof merged.rooms[0] === 'number') {
+      merged.rooms = createDefaultRooms();
+    }
+    return merged;
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function id() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(x) { return String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function go(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === name));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'schedule') renderSchedule();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+
+function tableEmpty(msg) { return `<div class="empty">${msg}</div>`; }
+
+function getMorningRooms() { return state.rooms.filter(r => r.morning).map(r => r.num).sort((a, b) => a - b); }
+function getEveningRooms() { return state.rooms.filter(r => r.evening).map(r => r.num).sort((a, b) => a - b); }
+
+function countPrimary(pid) {
+  if (!state.schedule) return 0;
+  return state.schedule.reduce((n, d) => n + d.shifts.reduce((m, s) => m + s.assignments.filter(a => a.teacherId === pid).length, 0), 0);
+}
+function countReserve(pid) {
+  if (!state.schedule) return 0;
+  return state.schedule.reduce((n, d) => n + d.shifts.reduce((m, s) => m + s.assignments.filter(a => a.substituteId === pid).length, 0), 0);
+}
+
+function printPosterA3() {
+  if (!state.schedule) {
+    alert('يرجى إنشاء الجدول أولاً قبل الطباعة.');
+    return;
+  }
+  renderSchedule();
+  setTimeout(() => window.print(), 60);
+}
+
+/* --- إدارة الأساتذة والتكليفات --- */
+function renderPeople(type) {
+  const arr = type === 'teacher' ? state.teachers : state.reserves;
+  const target = document.getElementById(type === 'teacher' ? 'teacherList' : 'reserveList');
+  if (!arr.length) {
+    target.innerHTML = tableEmpty(type === 'teacher' ? 'لم تتم إضافة أساتذة أساسيين بعد.' : 'لم تتم إضافة أساتذة احتياط بعد.');
+    return;
+  }
+
+  if (type === 'reserve') {
+    target.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>الاسم</th><th>عدد مرات التعويض</th><th>الإجراءات</th></tr></thead>
+      <tbody>${arr.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><b>${esc(p.name)}</b></td>
+          <td><span class="pill green">${countReserve(p.id)}</span></td>
+          <td><div class="actions">
+            <button class="small secondary" onclick="editPerson('reserve','${p.id}')"><svg class="ico"><use href="#i-edit"/></svg> تعديل</button>
+            <button class="small danger" onclick="deletePerson('reserve','${p.id}')"><svg class="ico"><use href="#i-trash"/></svg> حذف</button>
+          </div></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+    return;
+  }
+
+  target.innerHTML = `<div class="table-wrap"><table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>اسم الأستاذ</th>
+        <th>الحد الأقصى للتكليفات</th>
+        <th>التكليفات الفعلية في الجدول</th>
+        <th>حالة التوازن</th>
+        <th>الإجراءات</th>
+      </tr>
+    </thead>
+    <tbody>${arr.map((p, i) => {
+      const actual = countPrimary(p.id);
+      const maxVal = (p.maxAssignments !== undefined && p.maxAssignments !== null && p.maxAssignments !== '') ? Number(p.maxAssignments) : '';
+      let statusBadge = `<span class="pill blue">تلقائي (${actual})</span>`;
+      if (maxVal !== '') {
+        if (actual === maxVal) statusBadge = `<span class="pill green">مكتمل (${actual}/${maxVal})</span>`;
+        else if (actual < maxVal) statusBadge = `<span class="pill orange">متبقي ${maxVal - actual} (${actual}/${maxVal})</span>`;
+        else statusBadge = `<span class="pill red">تجاوز الحد (${actual}/${maxVal})</span>`;
+      }
+      return `<tr>
+        <td>${i + 1}</td>
+        <td><b>${esc(p.name)}</b></td>
+        <td>
+          <input type="number" min="0" max="10" class="quota-input" value="${maxVal}" placeholder="تلقائي"
+            onchange="updateTeacherQuota('${p.id}', this.value)" title="اتركه فارغاً للتوزيع التلقائي">
+        </td>
+        <td><b>${actual}</b> حراسة</td>
+        <td>${statusBadge}</td>
+        <td><div class="actions">
+          <button class="small secondary" onclick="editPerson('teacher','${p.id}')"><svg class="ico"><use href="#i-edit"/></svg> تعديل</button>
+          <button class="small danger" onclick="deletePerson('teacher','${p.id}')"><svg class="ico"><use href="#i-trash"/></svg> حذف</button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table></div>`;
+}
+
+function updateTeacherQuota(pid, val) {
+  const t = state.teachers.find(x => x.id === pid);
+  if (!t) return;
+  if (val === '' || val === null) {
+    delete t.maxAssignments;
+  } else {
+    const num = Math.max(0, Math.min(10, parseInt(val, 10) || 0));
+    t.maxAssignments = num;
+  }
+  save();
+}
+
+function autoBalanceQuotas() {
+  if (!state.teachers.length) { alert('أضف الأساتذة أولاً.'); return; }
+  const totalSlots = (getMorningRooms().length + getEveningRooms().length) * DAYS.length;
+  const base = Math.floor(totalSlots / state.teachers.length);
+  const rem = totalSlots % state.teachers.length;
+  state.teachers.forEach((t, idx) => {
+    t.maxAssignments = base + (idx < rem ? 1 : 0);
+  });
+  save();
+  alert(`تم ضبط الحد الأقصى للتكليفات بالتساوي (${base} إلى ${base + (rem > 0 ? 1 : 0)} تكليفات لكل أستاذ) لتغطية ${totalSlots} حراسة أسبوعية.`);
+}
+
+function editPerson(type, pid) {
+  const arr = type === 'teacher' ? state.teachers : state.reserves;
+  const p = arr.find(x => x.id === pid);
+  if (!p) return;
+  const name = prompt('تعديل اسم الأستاذ:', p.name);
+  if (name === null) return;
+  if (!name.trim()) { alert('الاسم لا يمكن أن يكون فارغاً.'); return; }
+  p.name = name.trim();
+  save();
+}
+
+function deletePerson(type, pid) {
+  const arr = type === 'teacher' ? state.teachers : state.reserves;
+  const p = arr.find(x => x.id === pid);
+  if (!p) return;
+  if (!confirm(`هل تريد حذف «${p.name}»؟`)) return;
+  if (type === 'teacher' && state.schedule) {
+    state.schedule.forEach(d => d.shifts.forEach(s => s.assignments.forEach(a => {
+      if (a.teacherId === pid) { a.teacherId = null; a.isAbsent = false; a.substituteId = null; }
+    })));
+  }
+  if (type === 'reserve' && state.schedule) {
+    state.schedule.forEach(d => d.shifts.forEach(s => s.assignments.forEach(a => {
+      if (a.substituteId === pid) { a.substituteId = null; a.isAbsent = true; }
+    })));
+  }
+  arr.splice(arr.findIndex(x => x.id === pid), 1);
+  save();
+}
+
+document.getElementById('teacherForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('teacherName');
+  const m = document.getElementById('teacherMax');
+  if (!v.value.trim()) return;
+  const obj = { id: id(), name: v.value.trim() };
+  if (m.value !== '') obj.maxAssignments = Math.max(0, Math.min(10, parseInt(m.value, 10) || 0));
+  state.teachers.push(obj);
+  v.value = '';
+  m.value = '';
+  save();
+});
+
+document.getElementById('reserveForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('reserveName');
+  if (!v.value.trim()) return;
+  state.reserves.push({ id: id(), name: v.value.trim() });
+  v.value = '';
+  save();
+});
+
+/* --- إدارة القاعات (19 صباحاً / 20 مساءً) --- */
+document.getElementById('roomForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('roomNumber'), n = Number(v.value);
+  if (!Number.isInteger(n) || n < 1) return;
+  if (state.rooms.some(r => r.num === n)) { alert('رقم القاعة موجود بالفعل.'); return; }
+  state.rooms.push({ num: n, morning: true, evening: true });
+  state.rooms.sort((a, b) => a.num - b.num);
+  v.value = '';
+  save();
+});
+
+function toggleRoomShift(num, shiftKey) {
+  const r = state.rooms.find(x => x.num === num);
+  if (!r) return;
+  r[shiftKey] = !r[shiftKey];
+  save();
+}
+
+function editRoom(n) {
+  const val = prompt('أدخل رقم القاعة الجديد:', n);
+  if (val === null) return;
+  const v = Number(val);
+  if (!Number.isInteger(v) || v < 1) { alert('أدخل رقماً صحيحاً أكبر من صفر.'); return; }
+  if (v !== n && state.rooms.some(x => x.num === v)) { alert('هذا الرقم مستخدم بالفعل.'); return; }
+  state.rooms = state.rooms.map(x => x.num === n ? { ...x, num: v } : x).sort((a, b) => a.num - b.num);
+  save();
+}
+
+function deleteRoom(n) {
+  if (!confirm(`حذف القاعة ${n} من القائمة؟`)) return;
+  state.rooms = state.rooms.filter(x => x.num !== n);
+  if (state.schedule) state.schedule.forEach(d => d.shifts.forEach(s => s.assignments = s.assignments.filter(a => a.room !== n)));
+  save();
+}
+
+function resetDefaultRooms() {
+  if (!confirm('هل تريد استعادة التوزيع الافتراضي للقاعات (19 قاعة صباحاً و20 قاعة مساءً)؟')) return;
+  state.rooms = createDefaultRooms();
+  save();
+}
+
+function renderRooms() {
+  const mCount = getMorningRooms().length;
+  const eCount = getEveningRooms().length;
+  document.getElementById('roomSummaryMorning').textContent = `صباحاً: ${mCount} قاعة نشطة`;
+  document.getElementById('roomSummaryEvening').textContent = `مساءً: ${eCount} قاعة نشطة`;
+
+  document.getElementById('roomList').innerHTML = state.rooms.length ? state.rooms.map(r => `
+    <div class="room-card-item">
+      <div class="row between">
+        <b style="font-size:15px;color:#1e3a8a">قاعة ${r.num}</b>
+        <div class="actions">
+          <button class="small secondary" onclick="editRoom(${r.num})" title="تعديل الرقم"><svg class="ico" style="width:14px;height:14px"><use href="#i-edit"/></svg></button>
+          <button class="small danger" onclick="deleteRoom(${r.num})" title="حذف"><svg class="ico" style="width:14px;height:14px"><use href="#i-trash"/></svg></button>
+        </div>
+      </div>
+      <div class="shift-toggles">
+        <button type="button" class="shift-toggle-btn ${r.morning ? 'active-m' : ''}" onclick="toggleRoomShift(${r.num}, 'morning')">
+          ${r.morning ? '✓ صباحية' : '✕ صباحية'}
+        </button>
+        <button type="button" class="shift-toggle-btn ${r.evening ? 'active-e' : ''}" onclick="toggleRoomShift(${r.num}, 'evening')">
+          ${r.evening ? '✓ مسائية' : '✕ مسائية'}
+        </button>
+      </div>
+    </div>
+  `).join('') : tableEmpty('لا توجد قاعات. أضف قاعة واحدة على الأقل.');
+}
+
+/* --- خوارزمية التوزيع الذكي وإعادة البرمجة التلقائية --- */
+function generateSchedule(shuffleMode = false) {
+  if (!state.teachers.length) { alert('أضف الأساتذة الأساسيين أولاً.'); go('teachers'); return; }
+  const mRooms = getMorningRooms();
+  const eRooms = getEveningRooms();
+  if (!mRooms.length && !eRooms.length) { alert('فعّل قاعة واحدة على الأقل في الفترة الصباحية أو المسائية.'); go('rooms'); return; }
+
+  let ordered = [...state.teachers];
+  if (shuffleMode) {
+    for (let i = ordered.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+    }
+  }
+
+  const groupA = ordered.filter((_, i) => i % 2 === 0);
+  const groupB = ordered.filter((_, i) => i % 2 === 1);
+  const groupAStartsMorning = state.nextStartGroup !== 'B';
+
+  const counts = {};
+  const lastShiftType = {};
+  ordered.forEach(t => { counts[t.id] = 0; lastShiftType[t.id] = null; });
+
+  const canTake = (t) => {
+    if (t.maxAssignments !== undefined && t.maxAssignments !== null && t.maxAssignments !== '') {
+      return counts[t.id] < Number(t.maxAssignments);
+    }
+    return true;
+  };
+
+  const pickTeachers = (preferredGroup, fallbackGroup, neededCount, shiftKey, assignedTodaySet) => {
+    const filterEligible = (grp) => grp.filter(t => !assignedTodaySet.has(t.id) && canTake(t));
+
+    const sortCandidates = (list) => {
+      return [...list].sort((a, b) => {
+        if (counts[a.id] !== counts[b.id]) return counts[a.id] - counts[b.id];
+        const aAlt = lastShiftType[a.id] && lastShiftType[a.id] !== shiftKey ? 0 : 1;
+        const bAlt = lastShiftType[b.id] && lastShiftType[b.id] !== shiftKey ? 0 : 1;
+        if (aAlt !== bAlt) return aAlt - bAlt;
+        return shuffleMode ? (Math.random() - 0.5) : 0;
+      });
+    };
+
+    const chosen = [];
+    const prefList = sortCandidates(filterEligible(preferredGroup));
+    for (const t of prefList) {
+      if (chosen.length >= neededCount) break;
+      chosen.push(t);
+      assignedTodaySet.add(t.id);
+      counts[t.id]++;
+      lastShiftType[t.id] = shiftKey;
+    }
+
+    if (chosen.length < neededCount) {
+      const fallList = sortCandidates(filterEligible(fallbackGroup));
+      for (const t of fallList) {
+        if (chosen.length >= neededCount) break;
+        chosen.push(t);
+        assignedTodaySet.add(t.id);
+        counts[t.id]++;
+        lastShiftType[t.id] = shiftKey;
+      }
+    }
+
+    return chosen;
+  };
+
+  state.schedule = DAYS.map((day, di) => {
+    const aMorning = (di % 2 === 0) ? groupAStartsMorning : !groupAStartsMorning;
+    const morningGroup = aMorning ? groupA : groupB;
+    const eveningGroup = aMorning ? groupB : groupA;
+    const assignedToday = new Set();
+
+    const mChosen = pickTeachers(morningGroup, eveningGroup, mRooms.length, 'morning', assignedToday);
+    const eChosen = pickTeachers(eveningGroup, morningGroup, eRooms.length, 'evening', assignedToday);
+
+    const buildAssignments = (roomsArr, chosenList) =>
+      roomsArr.map((room, idx) => ({
+        room,
+        teacherId: chosenList[idx]?.id || null,
+        isAbsent: false,
+        substituteId: null
+      }));
+
+    return {
+      day,
+      shifts: [
+        { key: 'morning', name: 'الفترة الصباحية', time: '08:00 – 12:00', assignments: buildAssignments(mRooms, mChosen) },
+        { key: 'evening', name: 'الفترة المسائية', time: '13:00 – 17:00', assignments: buildAssignments(eRooms, eChosen) }
+      ]
+    };
+  });
+
+  state.generatedAt = new Date().toISOString();
+  state.nextStartGroup = groupAStartsMorning ? 'B' : 'A';
+  save();
+  go('schedule');
+}
+
+function findTeacher(pid) { return state.teachers.find(x => x.id === pid)?.name || 'غير محدد'; }
+function findReserve(pid) { return state.reserves.find(x => x.id === pid)?.name || ''; }
+
+function manualChangePrimary(di, sk, ai, newTeacherId) {
+  const shift = state.schedule?.[di]?.shifts.find(s => s.key === sk);
+  const a = shift?.assignments[ai];
+  if (!a) return;
+
+  if (newTeacherId) {
+    const alreadyInDay = state.schedule[di].shifts.some(s =>
+      s.assignments.some(item => item !== a && item.teacherId === newTeacherId)
+    );
+    if (alreadyInDay) {
+      alert('تنبيه: هذا الأستاذ مكلف بالفعل بحراسة قاعة أخرى في نفس اليوم!');
+      renderSchedule();
+      return;
+    }
+  }
+  a.teacherId = newTeacherId || null;
+  a.isAbsent = false;
+  a.substituteId = null;
+  save();
+}
+
+function availableReserve(dayIndex, excludeAssignment) {
+  const used = new Set();
+  state.schedule[dayIndex].shifts.forEach(s => s.assignments.forEach(a => {
+    if (a !== excludeAssignment && a.substituteId) used.add(a.substituteId);
+  }));
+  return [...state.reserves]
+    .filter(r => !used.has(r.id))
+    .sort((a, b) => countReserve(a.id) - countReserve(b.id) || state.reserves.indexOf(a) - state.reserves.indexOf(b))[0] || null;
+}
+
+function toggleAbsent(di, sk, ai) {
+  const a = state.schedule?.[di]?.shifts.find(s => s.key === sk)?.assignments[ai];
+  if (!a) return;
+  if (a.isAbsent) {
+    a.isAbsent = false;
+    a.substituteId = null;
+  } else {
+    a.isAbsent = true;
+    const reserve = availableReserve(di, a);
+    a.substituteId = reserve?.id || null;
+    if (!reserve) alert('تم تسجيل الغياب، لكن لا يوجد أستاذ احتياط متاح حالياً.');
+  }
+  save();
+}
+
+function setSubstitute(di, sk, ai, val) {
+  const a = state.schedule?.[di]?.shifts.find(s => s.key === sk)?.assignments[ai];
+  if (!a) return;
+  if (val) {
+    const used = state.schedule[di].shifts.some(s => s.assignments.some(x => x !== a && x.substituteId === val));
+    if (used) { alert('هذا الأستاذ الاحتياط مُعيّن بالفعل في اليوم نفسه.'); renderSchedule(); return; }
+    a.isAbsent = true;
+    a.substituteId = val;
+  } else {
+    a.substituteId = null;
+    if (a.isAbsent) a.isAbsent = false;
+  }
+  save();
+}
+
+function renderSchedule() {
+  const status = document.getElementById('scheduleStatus'), content = document.getElementById('scheduleContent');
+  if (!state.schedule) {
+    status.innerHTML = '';
+    document.getElementById('teacherMatrixPrint').innerHTML = '';
+    content.innerHTML = tableEmpty('لم يتم إنشاء الجدول بعد. أضف الأساتذة ثم اضغط «إنشاء الجدول».');
+    return;
+  }
+
+  let uncovered = 0, filled = 0;
+  state.schedule.forEach(d => d.shifts.forEach(s => s.assignments.forEach(a => {
+    if (a.teacherId) filled++; else uncovered++;
+  })));
+
+  const dailyNeeded = getMorningRooms().length + getEveningRooms().length;
+  status.innerHTML = `<div class="notice ${uncovered ? 'warn' : 'good'}">
+    <span>${uncovered
+      ? `يوجد <b>${uncovered}</b> مكاناً غير مغطى. يلزم <b>${dailyNeeded}</b> أستاذاً أساسياً على الأقل (أو زيادة سقف التكليفات) لتغطية ${getMorningRooms().length} قاعة صباحاً و${getEveningRooms().length} قاعة مساءً.`
+      : `تمت تغطية جميع القاعات بنجاح (${getMorningRooms().length} صباحاً / ${getEveningRooms().length} مساءً).`}
+    إجمالي التكليفات: <b>${filled}</b>.</span>
+  </div>`;
+
+  document.getElementById('printInstitution').textContent = state.institution || 'المؤسسة التعليمية';
+  document.getElementById('printTitle').textContent = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
+
+  const dayCards = state.schedule.map((d, di) => `
+    <article class="day-card">
+      <div class="day-head">
+        <h3>${esc(d.day)}</h3>
+        <span class="pill blue">اليوم ${di + 1} • ${d.shifts[0].assignments.length + d.shifts[1].assignments.length} قاعة</span>
+      </div>
+      ${d.shifts.map(s => `
+        <section class="shift-block">
+          <div class="shift-title ${s.key === 'morning' ? 'morning-bar' : 'evening-bar'}">
+            <span>${s.name} (${s.assignments.length} قاعة)</span>
+            <span>${s.time}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="room-table">
+              <thead>
+                <tr>
+                  <th style="width:65px">القاعة</th>
+                  <th>الأستاذ المكلف بالحراسة</th>
+                  <th>الاحتياط / الحالة</th>
+                  <th>إجراء سريع</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${s.assignments.map((a, ai) => {
+                  const sub = findReserve(a.substituteId);
+                  return `<tr>
+                    <td><span class="pill purple">قاعة ${a.room}</span></td>
+                    <td class="teacher">
+                      <select onchange="manualChangePrimary(${di},'${s.key}',${ai},this.value)" style="max-width:190px;font-weight:700">
+                        <option value="">-- غير محدد --</option>
+                        ${state.teachers.map(t => `<option value="${t.id}" ${t.id === a.teacherId ? 'selected' : ''}>${esc(t.name)} (${countPrimary(t.id)})</option>`).join('')}
+                      </select>
+                    </td>
+                    <td>
+                      ${a.substituteId ? `<span class="pill green">${esc(sub)}</span>` : a.isAbsent ? '<span class="pill red">غياب — دون بديل</span>' : '<span class="muted">حاضر</span>'}
+                    </td>
+                    <td>
+                      <div style="display:flex;gap:4px;flex-wrap:wrap">
+                        <button class="small ${a.isAbsent ? 'secondary' : 'outline'}" onclick="toggleAbsent(${di},'${s.key}',${ai})">${a.isAbsent ? 'إلغاء الغياب' : 'غياب'}</button>
+                        <select aria-label="اختيار احتياط" onchange="setSubstitute(${di},'${s.key}',${ai},this.value)" style="max-width:125px">
+                          <option value="">احتياط...</option>
+                          ${state.reserves.map(r => `<option value="${r.id}" ${r.id === a.substituteId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+                        </select>
+                      </div>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join('')}
+    </article>
+  `);
+
+  /* بناء جدول الطباعة الوحيد (جدول الأساتذة مع التوقيت ورقم القاعة فقط) */
+  const slots = [];
+  state.schedule.forEach(d => d.shifts.forEach(sh => slots.push({
+    day: d.day,
+    shift: sh.name,
+    time: sh.time,
+    key: sh.key,
+    assignments: sh.assignments
+  })));
+
+  const teachers = state.teachers.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  const matrixRows = teachers.map((t, idx) => {
+    const cells = slots.map(slot => {
+      const a = slot.assignments.find(x => x.teacherId === t.id);
+      if (!a) return '<td>—</td>';
+      if (a.isAbsent) {
+        const sub = findReserve(a.substituteId);
+        return `<td class="sub-cell">${sub ? `<b>${esc(sub)}</b><br>(احتياط - قاعة ${a.room})` : `غياب (قاعة ${a.room})`}</td>`;
+      }
+      return `<td class="room-cell">قاعة ${a.room}</td>`;
+    }).join('');
+    return `<tr><td class="teacher-name">${idx + 1}. ${esc(t.name)}</td>${cells}</tr>`;
+  }).join('');
+
+  const headers = slots.map(x => `<th>${esc(x.day)}<br>${esc(x.shift)}<br><small>${esc(x.time)}</small></th>`).join('');
+  document.getElementById('teacherMatrixPrint').innerHTML = `
+    <div class="matrix-legend">توضح كل خانة رقم القاعة المخصصة للأستاذ في اليوم والتوقيت المحددين — العلامة (—) تعني عدم وجود حراسة</div>
+    <table>
+      <thead>
+        <tr>
+          <th class="teacher-name">الأستاذ(ة)</th>
+          ${headers}
+        </tr>
+      </thead>
+      <tbody>${matrixRows}</tbody>
+    </table>
+  `;
+
+  content.innerHTML = `<div class="day-grid">${dayCards.join('')}</div>`;
+}
+
+function renderAll() {
+  const mLen = getMorningRooms().length;
+  const eLen = getEveningRooms().length;
+  document.getElementById('statTeachers').textContent = state.teachers.length;
+  document.getElementById('statReserves').textContent = state.reserves.length;
+  document.getElementById('statRooms').textContent = `${mLen} / ${eLen}`;
+  document.getElementById('homeMorningCount').textContent = mLen;
+  document.getElementById('homeEveningCount').textContent = eLen;
+  document.getElementById('headerTotalSlots').textContent = `${(mLen + eLen) * DAYS.length} حراسة`;
+
+  let gaps = '—';
+  if (state.schedule) {
+    gaps = state.schedule.reduce((n, d) => n + d.shifts.reduce((m, s) => m + s.assignments.filter(a => !a.teacherId).length, 0), 0);
+  }
+  document.getElementById('statGaps').textContent = gaps;
+  document.getElementById('schoolTitle').textContent = state.institution || state.examTitle || 'ExamDuty — إدارة حراسة الاختبارات';
+
+  const cov = document.getElementById('coverageMessage');
+  if (!state.schedule) {
+    cov.textContent = `لديك ${state.teachers.length} أستاذاً أساسياً، و${mLen} قاعة صباحاً و${eLen} قاعة مساءً.`;
+  } else {
+    cov.textContent = `الجدول الحالي: ${gaps} مكاناً غير مغطى. يمكنك تعديل التكليفات أو إعادة البرمجة التلقائية في أي وقت.`;
+  }
+
+  renderPeople('teacher');
+  renderPeople('reserve');
+  renderRooms();
+  renderSchedule();
+  document.getElementById('institution').value = state.institution || '';
+  document.getElementById('examTitle').value = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
+}
+
+function saveSettings() {
+  state.institution = document.getElementById('institution').value.trim();
+  state.examTitle = document.getElementById('examTitle').value.trim() || 'ExamDuty — جدول حراسة الاختبارات';
+  save();
+  alert('تم حفظ الإعدادات.');
+}
+
+function backupData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'نسخة-حراسة-الاختبارات-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!Array.isArray(obj.teachers) || !Array.isArray(obj.reserves)) throw new Error('ملف غير صالح');
+    state = { ...structuredClone(DEFAULT_STATE), ...obj };
+    save();
+    alert('تم استرجاع البيانات بنجاح.');
+  } catch (err) {
+    alert('تعذر استرجاع الملف: ' + err.message);
+  }
+  e.target.value = '';
+});
+
+function resetAll() {
+  if (!confirm('سيتم حذف جميع الأساتذة والقاعات والجدول من هذا المتصفح. هل أنت متأكد؟')) return;
+  state = structuredClone(DEFAULT_STATE);
+  save();
+  go('home');
+}
+
+// ---------- Excel XLSX Support ----------
+const XLSX_ENCODER = new TextEncoder();
+function xmlEscape(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c])); }
+function colLetter(n) { let out = ''; while (n > 0) { let r = (n - 1) % 26; out = String.fromCharCode(65 + r) + out; n = Math.floor((n - 1) / 26); } return out; }
+function crc32(bytes) { let crc = 0xffffffff; for (const b of bytes) { crc ^= b; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0); } return (crc ^ 0xffffffff) >>> 0; }
+function le(arr, n, bytes) { for (let i = 0; i < bytes; i++) arr.push((n >>> (8 * i)) & 255); }
+function zipStore(files) {
+  const local = [], central = []; let offset = 0;
+  for (const [name, content] of Object.entries(files)) {
+    const nb = XLSX_ENCODER.encode(name), data = typeof content === 'string' ? XLSX_ENCODER.encode(content) : content, crc = crc32(data);
+    let h = []; le(h, 0x04034b50, 4); le(h, 20, 2); le(h, 0, 2); le(h, 0, 2); le(h, 0, 2); le(h, 0, 2); le(h, crc, 4); le(h, data.length, 4); le(h, data.length, 4); le(h, nb.length, 2); le(h, 0, 2);
+    const lh = new Uint8Array([...h, ...nb, ...data]); local.push(lh);
+    let c = []; le(c, 0x02014b50, 4); le(c, 20, 2); le(c, 20, 2); le(c, 0, 2); le(c, 0, 2); le(c, 0, 2); le(c, 0, 2); le(c, crc, 4); le(c, data.length, 4); le(c, data.length, 4); le(c, nb.length, 2); le(c, 0, 2); le(c, 0, 2); le(c, 0, 2); le(c, 0, 2); le(c, 0, 4); le(c, offset, 4);
+    central.push(new Uint8Array([...c, ...nb])); offset += lh.length;
+  }
+  const centralSize = central.reduce((n, a) => n + a.length, 0), count = central.length;
+  let end = []; le(end, 0x06054b50, 4); le(end, 0, 2); le(end, 0, 2); le(end, count, 2); le(end, count, 2); le(end, centralSize, 4); le(end, offset, 4); le(end, 0, 2);
+  return new Blob([...local, ...central, new Uint8Array(end)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function sheetXml(rows) {
+  const body = rows.map((row, ri) => `<row r="${ri + 1}">${row.map((v, ci) => {
+    const ref = colLetter(ci + 1) + (ri + 1), style = ri === 0 ? ' s="1"' : '';
+    return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlEscape(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetFormatPr defaultRowHeight="22"/><sheetData>${body}</sheetData><autoFilter ref="A1:${colLetter(Math.max(1, ...rows.map(r => r.length)))}${Math.max(1, rows.length)}"/></worksheet>`;
+}
+function makeXlsx(sheets) {
+  const files = {};
+  const sheetDefs = sheets.map((sh, i) => ({ name: sh.name.slice(0, 31), path: `worksheets/sheet${i + 1}.xml` }));
+  files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheetDefs.map((x, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  files['xl/workbook.xml'] = `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheetDefs.map((x, i) => `<sheet name="${xmlEscape(x.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
+  files['xl/_rels/workbook.xml.rels'] = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${sheetDefs.map((x, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${x.path}"/>`).join('')}<Relationship Id="rId${sheetDefs.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  files['xl/styles.xml'] = `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFB8C4D8"/></left><right style="thin"><color rgb="FFB8C4D8"/></right><top style="thin"><color rgb="FFB8C4D8"/></top><bottom style="thin"><color rgb="FFB8C4D8"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  sheetDefs.forEach((x, i) => files['xl/' + x.path] = sheetXml(sheets[i].rows));
+  return zipStore(files);
+}
+function downloadBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
+function exportTeachersExcel() {
+  if (!state.teachers.length) { alert('لا توجد أسماء أساتذة لتصديرها.'); return; }
+  const rows = [['رقم', 'اسم الأستاذ', 'الحد الأقصى للتكليفات', 'التكليفات الفعلية'], ...state.teachers.map((t, i) => [i + 1, t.name, t.maxAssignments ?? 'تلقائي', countPrimary(t.id)])];
+  downloadBlob(makeXlsx([{ name: 'الأساتذة', rows }]), 'قائمة-الأساتذة.xlsx');
+}
+function downloadTeacherTemplate() { downloadBlob(makeXlsx([{ name: 'الأساتذة', rows: [['اسم الأستاذ']] }]), 'نموذج-قائمة-الأساتذة.xlsx'); }
+function exportScheduleExcel() {
+  if (!state.schedule) { alert('أنشئ الجدول أولاً.'); return; }
+  const rows = [['اليوم', 'الفترة', 'التوقيت', 'رقم القاعة', 'الأستاذ الأساسي', 'الحالة', 'الأستاذ المكلف فعلياً', 'أستاذ الاحتياط']];
+  state.schedule.forEach(d => d.shifts.forEach(sh => sh.assignments.forEach(a => {
+    const main = findTeacher(a.teacherId), sub = findReserve(a.substituteId);
+    rows.push([d.day, sh.name, sh.time, a.room, main, !a.teacherId ? 'غير مغطاة' : a.isAbsent ? 'غائب' : 'حاضر', a.isAbsent ? (sub || 'لا يوجد بديل') : main, sub || '']);
+  })));
+  const tRows = [['رقم', 'اسم الأستاذ', 'الحد الأقصى', 'عدد التكليفات'], ...state.teachers.map((t, i) => [i + 1, t.name, t.maxAssignments ?? 'تلقائي', countPrimary(t.id)])];
+  const rRows = [['رقم', 'اسم أستاذ الاحتياط', 'عدد مرات التعويض'], ...state.reserves.map((r, i) => [i + 1, r.name, countReserve(r.id)])];
+  downloadBlob(makeXlsx([{ name: 'جدول الحراسة', rows }, { name: 'الأساتذة', rows: tRows }, { name: 'الاحتياط', rows: rRows }]), 'جدول-حراسة-الاختبارات.xlsx');
+}
+
+function normalizeName(v) { return String(v ?? '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('ar'); }
+async function readZipXlsx(buffer) {
+  const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) { if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('الملف ليس XLSX صالحاً.');
+  const total = view.getUint16(eocd + 10, true), centralOffset = view.getUint32(eocd + 16, true);
+  let pos = centralOffset; const entries = {};
+  for (let i = 0; i < total; i++) {
+    if (view.getUint32(pos, true) !== 0x02014b50) throw new Error('تعذر قراءة بنية ملف Excel.');
+    const method = view.getUint16(pos + 10, true), size = view.getUint32(pos + 20, true), nameLen = view.getUint16(pos + 28, true), extraLen = view.getUint16(pos + 30, true), commentLen = view.getUint16(pos + 32, true), localOffset = view.getUint32(pos + 42, true), name = new TextDecoder().decode(bytes.slice(pos + 46, pos + 46 + nameLen));
+    entries[name] = { method, size, localOffset }; pos += 46 + nameLen + extraLen + commentLen;
+  }
+  async function get(name) {
+    const e = entries[name]; if (!e) return null;
+    const o = e.localOffset, nl = view.getUint16(o + 26, true), el = view.getUint16(o + 28, true), start = o + 30 + nl + el, chunk = bytes.slice(start, start + e.size);
+    if (e.method === 0) return new TextDecoder().decode(chunk);
+    if (e.method === 8) {
+      const stream = new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+    throw new Error('طريقة ضغط Excel غير مدعومة.');
+  }
+  return { entries, get };
+}
+function xmlParse(txt) { return new DOMParser().parseFromString(txt, 'application/xml'); }
+async function parseXlsxNames(file) {
+  if (!/\.(xlsx|xlsm)$/i.test(file.name)) throw new Error('يرجى حفظ ملف Excel بصيغة XLSX.');
+  const zip = await readZipXlsx(await file.arrayBuffer());
+  const wbText = await zip.get('xl/workbook.xml'); if (!wbText) throw new Error('لم يتم العثور على ورقة عمل.');
+  const wb = xmlParse(wbText), sheet = wb.getElementsByTagNameNS('*', 'sheet')[0];
+  const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sheet.getAttribute('r:id');
+  const relText = await zip.get('xl/_rels/workbook.xml.rels'); let target = 'worksheets/sheet1.xml';
+  if (relText) {
+    const relDoc = xmlParse(relText), rels = [...relDoc.getElementsByTagNameNS('*', 'Relationship')], rel = rels.find(r => r.getAttribute('Id') === rid);
+    if (rel) { target = rel.getAttribute('Target').replace(/^\//, ''); if (!target.startsWith('xl/')) target = 'xl/' + target.replace(/^\.\//, ''); }
+  }
+  const sheetText = await zip.get(target);
+  let shared = []; const ssText = await zip.get('xl/sharedStrings.xml');
+  if (ssText) { const ss = xmlParse(ssText); shared = [...ss.getElementsByTagNameNS('*', 'si')].map(si => [...si.getElementsByTagNameNS('*', 't')].map(t => t.textContent).join('')); }
+  const doc = xmlParse(sheetText), rows = [...doc.getElementsByTagNameNS('*', 'row')];
+  const matrix = rows.map(row => {
+    const cells = [...row.getElementsByTagNameNS('*', 'c')], obj = {};
+    cells.forEach(c => {
+      const ref = c.getAttribute('r') || 'A1', letters = (ref.match(/[A-Z]+/i) || ['A'])[0].toUpperCase();
+      let col = 0; for (const ch of letters) col = col * 26 + ch.charCodeAt(0) - 64;
+      const typ = c.getAttribute('t'), v = c.getElementsByTagNameNS('*', 'v')[0]?.textContent ?? '';
+      let value = v; if (typ === 's') value = shared[Number(v)] ?? ''; else if (typ === 'inlineStr') value = [...c.getElementsByTagNameNS('*', 't')].map(t => t.textContent).join('');
+      obj[col - 1] = value;
+    });
+    return obj;
+  });
+  let headerRowIndex = -1, nameHeader = null;
+  for (let ri = 0; ri < Math.min(matrix.length, 15) && !nameHeader; ri++) {
+    const headers = Object.entries(matrix[ri] || {}).map(([k, v]) => ({ col: Number(k), text: String(v).trim() }));
+    nameHeader = headers.find(x => /^(اسم|الاسم|اسم الأستاذ|اسم الاستاذ|nom(\s|$)|name(\s|$))/i.test(x.text));
+    if (nameHeader) headerRowIndex = ri;
+  }
+  const first = matrix[0] || {}, col = nameHeader ? nameHeader.col : (Object.keys(first).length ? Number(Object.keys(first)[0]) : 0);
+  const names = [];
+  matrix.forEach((r, i) => {
+    if (i === headerRowIndex) return;
+    const val = String(r[col] ?? '').replace(/\u00a0/g, ' ').trim();
+    if (!val || /^(اسم الأستاذ|اسم الاستاذ|الاسم|الأستاذ|name)$/i.test(val)) return;
+    names.push(val);
+  });
+  return names;
+}
+
+document.getElementById('teacherExcelFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const names = await parseXlsxNames(file), seen = new Set(state.teachers.map(t => normalizeName(t.name)));
+    let added = 0, duplicates = 0;
+    names.forEach(name => {
+      const key = normalizeName(name);
+      if (!key || seen.has(key)) { duplicates++; return; }
+      seen.add(key); state.teachers.push({ id: id(), name }); added++;
+    });
+    if (added) {
+      save();
+      alert(`تم استيراد ${added} أستاذ بنجاح.${duplicates ? ' تم تجاهل ' + duplicates + ' اسماً مكرراً.' : ''}`);
+    } else alert('لم تتم إضافة أسماء جديدة.');
+  } catch (err) { alert('تعذر استيراد ملف Excel: ' + err.message); }
+  e.target.value = '';
+});
+
+renderAll();
+</script>
+</body>
+</html>
