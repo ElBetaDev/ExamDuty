@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ExamDuty — إدارة حراسة الاختبارات</title>
+<title>إدارة حراسة الاختبارات</title>
 <style>
 :root {
   --bg: #f0f4fc;
@@ -96,30 +96,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .top::after { width: 180px; height: 180px; left: 160px; bottom: -90px; }
 .top h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
 .top p { margin: 0; color: #dbeafe; font-size: 15px; }
-.brand-wrap { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
-.brand-logo-box {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08));
-  border: 1.5px solid rgba(255,255,255,0.4);
-  display: grid;
-  place-items: center;
-  flex: none;
-  backdrop-filter: blur(8px);
-}
-.brand-name-en {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  background: rgba(255,255,255,0.18);
-  border: 1px solid rgba(255,255,255,0.3);
-  padding: 2px 10px;
-  border-radius: 99px;
-  margin-bottom: 4px;
-  color: #f0fdf4;
-}
 .top-badge {
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(8px);
@@ -412,8 +388,8 @@ tr:last-child td { border-bottom: 0; }
     padding: 0 !important;
     margin: 0 !important;
   }
-  /* إخفاء الشعار والواجهات والأزرار والجداول الإضافية تماماً عند الطباعة */
-  .top, .brand-wrap, .brand-logo-box, .nav, .no-print, .footer, #scheduleContent, #scheduleStatus {
+  /* إخفاء كل الواجهات والأزرار والجداول الإضافية تماماً */
+  .top, .nav, .no-print, .footer, #scheduleContent, #scheduleStatus {
     display: none !important;
   }
   .view {
@@ -523,20 +499,13 @@ tr:last-child td { border-bottom: 0; }
  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 4 4 4L9 19l-5 1 1-5Z"/><path d="m14 6 4 4"/></symbol>
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/></symbol>
  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></symbol>
- <symbol id="i-examduty-logo" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/><path d="M15 15h18M15 24h13M15 33h18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="24" r="4.5" fill="#34d399" stroke="#ffffff" stroke-width="1.6"/></symbol>
 </svg>
 
 <div class="app">
 <header class="top no-print">
- <div class="brand-wrap">
-  <div class="brand-logo-box" title="ExamDuty">
-   <svg style="width:42px;height:42px;display:block;"><use href="#i-examduty-logo"/></svg>
-  </div>
-  <div>
-   <span class="brand-name-en">ExamDuty</span>
-   <h1 id="schoolTitle">إدارة حراسة الاختبارات</h1>
-   <p>نظام ذكي لتوزيع الأساتذة والقاعات • من الأحد إلى الخميس </p>
-  </div>
+ <div>
+  <h1 id="schoolTitle">إدارة حراسة الاختبارات</h1>
+  <p>نظام ذكي لتوزيع الأساتذة والقاعات • من الأحد إلى الخميس </p>
  </div>
  <div class="top-badge">
   <svg class="ico" style="width:32px;height:32px;"><use href="#i-calendar"/></svg>
@@ -551,7 +520,7 @@ tr:last-child td { border-bottom: 0; }
  <button class="active" data-view="home"><svg class="ico"><use href="#i-home"/></svg> الرئيسية</button>
  <button data-view="teachers"><svg class="ico"><use href="#i-users"/></svg> الأساتذة والتكليفات</button>
  <button data-view="reserves"><svg class="ico"><use href="#i-shield"/></svg> أساتذة الاحتياط</button>
- <button data-view="rooms"><svg class="ico"><use href="#i-door"/></svg> القاعات </button>
+ <button data-view="rooms"><svg class="ico"><use href="#i-door"/></svg> القاعات</button>
  <button data-view="schedule"><svg class="ico"><use href="#i-calendar"/></svg> جدول الحراسة</button>
  <button data-view="settings"><svg class="ico"><use href="#i-settings"/></svg> الإعدادات والنسخ الاحتياطي</button>
 </nav>
@@ -692,7 +661,7 @@ tr:last-child td { border-bottom: 0; }
 
   <div class="print-heading">
    <div id="printInstitution"></div>
-   <h1 id="printTitle">ExamDuty — جدول حراسة الاختبارات</h1>
+   <h1 id="printTitle">جدول حراسة الاختبارات</h1>
    <div class="print-subtitle">توزيع الأساتذة حسب الأيام والفترات والقاعات • الفترة الصباحية 08:00–12:00 • الفترة المسائية 13:00–17:00</div>
   </div>
 
@@ -708,7 +677,7 @@ tr:last-child td { border-bottom: 0; }
   <h2>إعدادات المؤسسة</h2>
   <div class="settingbox">
    <div><label for="institution">اسم المؤسسة (يظهر في الطباعة)</label><input id="institution" placeholder="اسم المؤسسة"></div>
-   <div><label for="examTitle">عنوان الجدول</label><input id="examTitle" placeholder="ExamDuty — جدول حراسة الاختبارات"></div>
+   <div><label for="examTitle">عنوان الجدول</label><input id="examTitle" placeholder="جدول حراسة الاختبارات"></div>
   </div>
   <div class="row" style="margin-top:14px"><button onclick="saveSettings()">حفظ الإعدادات</button></div>
  </div>
@@ -729,7 +698,7 @@ tr:last-child td { border-bottom: 0; }
 </section>
 </main>
 
-<div class="footer no-print">ExamDuty — طباعة سريعة A3 للوحة الإعلانات (الأساتذة + التوقيت + القاعات)</div>
+<div class="footer no-print">برنامج إدارة حراسة الاختبارات — طباعة سريعة A3 للوحة الإعلانات (الأساتذة + التوقيت + القاعات)</div>
 </div>
 
 <script>
@@ -746,7 +715,7 @@ function createDefaultRooms() {
 
 const DEFAULT_STATE = {
   institution: '',
-  examTitle: 'ExamDuty — جدول حراسة الاختبارات',
+  examTitle: 'جدول حراسة الاختبارات',
   teachers: [],
   reserves: [],
   rooms: createDefaultRooms(),
@@ -1206,7 +1175,7 @@ function renderSchedule() {
   </div>`;
 
   document.getElementById('printInstitution').textContent = state.institution || 'المؤسسة التعليمية';
-  document.getElementById('printTitle').textContent = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
+  document.getElementById('printTitle').textContent = state.examTitle || 'جدول حراسة الاختبارات';
 
   const dayCards = state.schedule.map((d, di) => `
     <article class="day-card">
@@ -1319,7 +1288,7 @@ function renderAll() {
     gaps = state.schedule.reduce((n, d) => n + d.shifts.reduce((m, s) => m + s.assignments.filter(a => !a.teacherId).length, 0), 0);
   }
   document.getElementById('statGaps').textContent = gaps;
-  document.getElementById('schoolTitle').textContent = state.institution || state.examTitle || 'ExamDuty — إدارة حراسة الاختبارات';
+  document.getElementById('schoolTitle').textContent = state.institution || state.examTitle || 'إدارة حراسة الاختبارات';
 
   const cov = document.getElementById('coverageMessage');
   if (!state.schedule) {
@@ -1333,12 +1302,12 @@ function renderAll() {
   renderRooms();
   renderSchedule();
   document.getElementById('institution').value = state.institution || '';
-  document.getElementById('examTitle').value = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
+  document.getElementById('examTitle').value = state.examTitle || 'جدول حراسة الاختبارات';
 }
 
 function saveSettings() {
   state.institution = document.getElementById('institution').value.trim();
-  state.examTitle = document.getElementById('examTitle').value.trim() || 'ExamDuty — جدول حراسة الاختبارات';
+  state.examTitle = document.getElementById('examTitle').value.trim() || 'جدول حراسة الاختبارات';
   save();
   alert('تم حفظ الإعدادات.');
 }
@@ -1406,7 +1375,7 @@ function makeXlsx(sheets) {
   files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheetDefs.map((x, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
   files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
   files['xl/workbook.xml'] = `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheetDefs.map((x, i) => `<sheet name="${xmlEscape(x.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
-  files['xl/_rels/workbook.xml.rels'] = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${sheetDefs.map((x, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${x.path}"/>`).join('')}<Relationship Id="rId${sheetDefs.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  files['xl/_rels/workbook.xml.rels'] = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheetDefs.map((x, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${x.path}"/>`).join('')}<Relationship Id="rId${sheetDefs.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
   files['xl/styles.xml'] = `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFB8C4D8"/></left><right style="thin"><color rgb="FFB8C4D8"/></right><top style="thin"><color rgb="FFB8C4D8"/></top><bottom style="thin"><color rgb="FFB8C4D8"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   sheetDefs.forEach((x, i) => files['xl/' + x.path] = sheetXml(sheets[i].rows));
   return zipStore(files);
@@ -1492,7 +1461,7 @@ async function parseXlsxNames(file) {
   const names = [];
   matrix.forEach((r, i) => {
     if (i === headerRowIndex) return;
-    const val = String(r[col] ?? '').replace(/\u00a0/g, ' ').trim();
+    const val = String(r[col] ?? '').replace(/ /g, ' ').trim();
     if (!val || /^(اسم الأستاذ|اسم الاستاذ|الاسم|الأستاذ|name)$/i.test(val)) return;
     names.push(val);
   });
