@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة حراسة الاختبارات</title>
+<title>ExamDuty — إدارة حراسة الاختبارات</title>
 <style>
 :root {
   --bg: #f0f4fc;
@@ -96,6 +96,30 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .top::after { width: 180px; height: 180px; left: 160px; bottom: -90px; }
 .top h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
 .top p { margin: 0; color: #dbeafe; font-size: 15px; }
+.brand-wrap { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+.brand-logo-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08));
+  border: 1.5px solid rgba(255,255,255,0.4);
+  display: grid;
+  place-items: center;
+  flex: none;
+  backdrop-filter: blur(8px);
+}
+.brand-name-en {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 2px 10px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+  color: #f0fdf4;
+}
 .top-badge {
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(8px);
@@ -349,6 +373,103 @@ tr:last-child td { border-bottom: 0; }
 }
 .import-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
 
+
+/* شريط البحث المتقدم والترتيب */
+.search-bar-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: #f8fafc;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.search-bar-box input, .search-bar-box select {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+.search-bar-box input { flex: 1; min-width: 190px; }
+.search-bar-box input:focus, .search-bar-box select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+}
+th.sortable:hover { background: #eaf1ff; color: var(--blue-dark); }
+.sort-ind { font-size: 11px; margin-right: 4px; opacity: 0.55; }
+th.sortable.sorted .sort-ind { opacity: 1; color: var(--blue); font-weight: 900; }
+
+/* خانة عدم المشاركة في الحراسة */
+.exempt-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.exempt-toggle input { accent-color: var(--red); cursor: pointer; width: 15px; height: 15px; margin: 0; }
+.exempt-toggle.is-exempt { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
+tr.row-exempt td { background: #fff8f8; opacity: 0.78; }
+
+/* معاينة قصاصات الأساتذة على الشاشة */
+.slips-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.duty-slip {
+  border: 1.5px solid #94a3b8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.slip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px dashed #64748b;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.slip-teacher { font-size: 15px; font-weight: 900; color: #0f172a; }
+.slip-meta { font-size: 11.5px; color: #475569; font-weight: 700; }
+.slip-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 11.5px; }
+.slip-table th, .slip-table td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  text-align: center;
+}
+.slip-table th { background: #f1f5f9; color: #0f172a; font-weight: 800; }
+.slip-room { font-weight: 800; color: #1e3a8a; }
+.slip-foot {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: #64748b;
+  display: flex;
+  justify-content: space-between;
+}
+.teacher-slips-print { display: none; }
+
 /* Print Only Elements */
 .print-heading { display: none; }
 .teacher-matrix-print { display: none; }
@@ -365,11 +486,11 @@ tr:last-child td { border-bottom: 0; }
 /* =========================================================
    إعدادات الطباعة الخفيفة السريعة A3 (صفحة واحدة للوحة الإعلانات)
    ========================================================= */
+@page {
+  size: A3 landscape;
+  margin: 6mm;
+}
 @media print {
-  @page {
-    size: A3 landscape;
-    margin: 6mm;
-  }
   * {
     box-shadow: none !important;
     text-shadow: none !important;
@@ -388,8 +509,8 @@ tr:last-child td { border-bottom: 0; }
     padding: 0 !important;
     margin: 0 !important;
   }
-  /* إخفاء كل الواجهات والأزرار والجداول الإضافية تماماً */
-  .top, .nav, .no-print, .footer, #scheduleContent, #scheduleStatus {
+  /* إخفاء الشعار والواجهات والأزرار والجداول الإضافية تماماً عند الطباعة */
+  .top, .brand-wrap, .brand-logo-box, .nav, .no-print, .footer, #scheduleContent, #scheduleStatus, #slipsPreviewSection {
     display: none !important;
   }
   .view {
@@ -403,6 +524,41 @@ tr:last-child td { border-bottom: 0; }
     padding: 0 !important;
     margin: 0 !important;
     background: #fff !important;
+  }
+  @page { size: A4 portrait; margin: 6mm; }
+  /* وضع طباعة قصاصات الأساتذة: 4 قصاصات في صفحة A4 */
+  body.print-slips .print-heading,
+  body.print-slips .teacher-matrix-print {
+    display: none !important;
+  }
+  body.print-slips .teacher-slips-print {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-auto-rows: 138mm !important;
+    gap: 4mm !important;
+    width: 100% !important;
+  }
+  body.print-slips .duty-slip {
+    border: 1.2pt solid #111 !important;
+    border-radius: 6pt !important;
+    padding: 3mm 3.5mm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    height: 136mm !important;
+    overflow: hidden !important;
+  }
+  body.print-slips .duty-slip:nth-child(4n) {
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+  body.print-slips .slip-teacher { font-size: 11pt !important; }
+  body.print-slips .slip-meta { font-size: 8.5pt !important; }
+  body.print-slips .slip-table { font-size: 8.2pt !important; }
+  body.print-slips .slip-table th,
+  body.print-slips .slip-table td { padding: 1.5mm 2mm !important; }
+  body.print-slips .slip-foot { font-size: 7.8pt !important; }
+  body:not(.print-slips) .teacher-slips-print {
+    display: none !important;
   }
   /* ترويسة لوحة الإعلانات */
   .print-heading {
@@ -456,9 +612,30 @@ tr:last-child td { border-bottom: 0; }
   .teacher-matrix-print th {
     background: #eaeef5 !important;
     font-weight: 800 !important;
-    font-size: 8.5pt !important;
+    font-size: 7.4pt !important;
+    line-height: 1.1 !important;
+    padding: 1.2mm 0.6mm !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .teacher-matrix-print .th-day {
+    display: block;
+    font-size: 7.8pt !important;
+    font-weight: 900 !important;
+  }
+  .teacher-matrix-print .th-shift {
+    display: block;
+    font-size: 6.4pt !important;
+    font-weight: 700 !important;
+    margin-top: 0.4mm;
+  }
+  .teacher-matrix-print .th-time {
+    display: block;
+    font-size: 6pt !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.2px;
+    white-space: nowrap !important;
+    margin-top: 0.3mm;
   }
   .teacher-matrix-print .teacher-name {
     text-align: right !important;
@@ -499,13 +676,19 @@ tr:last-child td { border-bottom: 0; }
  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 4 4 4L9 19l-5 1 1-5Z"/><path d="m14 6 4 4"/></symbol>
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/></symbol>
  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></symbol>
-</svg>
+ <symbol id="i-examduty-logo" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/><path d="M15 15h18M15 24h13M15 33h18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="24" r="4.5" fill="#34d399" stroke="#ffffff" stroke-width="1.6"/></svg>
 
 <div class="app">
 <header class="top no-print">
- <div>
-  <h1 id="schoolTitle">إدارة حراسة الاختبارات</h1>
-  <p>نظام ذكي لتوزيع الأساتذة والقاعات • من الأحد إلى الخميس </p>
+ <div class="brand-wrap">
+  <div class="brand-logo-box" title="ExamDuty">
+   <svg style="width:42px;height:42px;display:block;"><use href="#i-examduty-logo"/></svg>
+  </div>
+  <div>
+   <span class="brand-name-en">ExamDuty</span>
+   <h1 id="schoolTitle">إدارة حراسة الاختبارات</h1>
+   <p>نظام ذكي لتوزيع الأساتذة والقاعات • من الأحد إلى الخميس </p>
+  </div>
  </div>
  <div class="top-badge">
   <svg class="ico" style="width:32px;height:32px;"><use href="#i-calendar"/></svg>
@@ -520,7 +703,7 @@ tr:last-child td { border-bottom: 0; }
  <button class="active" data-view="home"><svg class="ico"><use href="#i-home"/></svg> الرئيسية</button>
  <button data-view="teachers"><svg class="ico"><use href="#i-users"/></svg> الأساتذة والتكليفات</button>
  <button data-view="reserves"><svg class="ico"><use href="#i-shield"/></svg> أساتذة الاحتياط</button>
- <button data-view="rooms"><svg class="ico"><use href="#i-door"/></svg> القاعات</button>
+ <button data-view="rooms"><svg class="ico"><use href="#i-door"/></svg> القاعات </button>
  <button data-view="schedule"><svg class="ico"><use href="#i-calendar"/></svg> جدول الحراسة</button>
  <button data-view="settings"><svg class="ico"><use href="#i-settings"/></svg> الإعدادات والنسخ الاحتياطي</button>
 </nav>
@@ -594,6 +777,15 @@ tr:last-child td { border-bottom: 0; }
   <div class="notice info">
    <span>يمكنك تعديل خانة <b>«الحد الأقصى للتكليفات»</b> لأي أستاذ مباشرة في الجدول أدناه (اتركه فارغاً للتوزيع التلقائي الحر، أو ضع رقماً مثل 3 أو 4 لتقييد تكليفاته).</span>
   </div>
+  <div class="search-bar-box">
+   <input type="search" id="teacherSearch" placeholder="بحث متقدم في الأساتذة (الاسم، عدد التكليفات، الحالة)..." oninput="renderPeople('teacher')">
+   <select id="teacherFilterParticip" onchange="renderPeople('teacher')">
+    <option value="all">جميع الأساتذة</option>
+    <option value="active">المشاركون في الحراسة</option>
+    <option value="exempt">غير المشاركين (معفيون)</option>
+   </select>
+   <button type="button" class="small secondary" onclick="clearSearch('teacher')">مسح البحث</button>
+  </div>
   <div id="teacherList"></div>
  </div>
 </section>
@@ -612,6 +804,10 @@ tr:last-child td { border-bottom: 0; }
    <input id="reserveName" placeholder="اكتب اسم أستاذ الاحتياط" required>
    <button type="submit"><svg class="ico"><use href="#i-plus"/></svg> إضافة أستاذ احتياط</button>
   </form>
+  <div class="search-bar-box">
+   <input type="search" id="reserveSearch" placeholder="بحث متقدم في أساتذة الاحتياط (الاسم، عدد التعويضات)..." oninput="renderPeople('reserve')">
+   <button type="button" class="small secondary" onclick="clearSearch('reserve')">مسح البحث</button>
+  </div>
   <div id="reserveList"></div>
  </div>
 </section>
@@ -640,6 +836,21 @@ tr:last-child td { border-bottom: 0; }
    <span class="pill blue" id="roomSummaryEvening">مساءً: 20 قاعة نشطة</span>
   </div>
 
+  <div class="search-bar-box">
+   <input type="search" id="roomSearch" placeholder="بحث برقم القاعة..." oninput="renderRooms()">
+   <select id="roomSortSelect" onchange="renderRooms()">
+    <option value="num-asc">ترتيب: رقم القاعة (تصاعدي)</option>
+    <option value="num-desc">ترتيب: رقم القاعة (تنازلي)</option>
+    <option value="morning-first">ترتيب: الصباحية أولاً</option>
+    <option value="evening-first">ترتيب: المسائية أولاً</option>
+   </select>
+   <select id="roomShiftFilter" onchange="renderRooms()">
+    <option value="all">كل القاعات</option>
+    <option value="morning">نشطة صباحاً</option>
+    <option value="evening">نشطة مساءً</option>
+    <option value="both">نشطة في الفترتين</option>
+   </select>
+  </div>
   <div id="roomList" class="room-grid-cards"></div>
  </div>
 </section>
@@ -655,6 +866,8 @@ tr:last-child td { border-bottom: 0; }
    <div class="actions">
     <button class="warning-btn" onclick="generateSchedule(true)"><svg class="ico"><use href="#i-refresh"/></svg> إعادة برمجة التكليفات تلقائياً</button>
     <button class="outline" onclick="exportScheduleExcel()"><svg class="ico"><use href="#i-excel"/></svg> تصدير Excel</button>
+    <button class="outline" onclick="toggleSlipsPreview()"><svg class="ico"><use href="#i-file"/></svg> قصاصات الأساتذة (4/A4)</button>
+    <button class="success" onclick="printSlipsA4()"><svg class="ico"><use href="#i-printer"/></svg> طباعة قصاصات الأساتذة (A4)</button>
     <button class="success" onclick="printPosterA3()"><svg class="ico"><use href="#i-printer"/></svg> طباعة لوحة الإعلانات (A3)</button>
    </div>
   </div>
@@ -666,6 +879,37 @@ tr:last-child td { border-bottom: 0; }
   </div>
 
   <div id="scheduleStatus" class="no-print"></div>
+  <div class="search-bar-box no-print" id="scheduleSearchBox">
+   <input type="search" id="scheduleSearch" placeholder="بحث متقدم في الجدول (اسم الأستاذ، الاحتياط، رقم القاعة، اليوم، الفترة، الحالة)..." oninput="renderSchedule()">
+   <select id="scheduleDayFilter" onchange="renderSchedule()">
+    <option value="all">كل الأيام</option>
+    <option value="الأحد">الأحد</option>
+    <option value="الاثنين">الاثنين</option>
+    <option value="الثلاثاء">الثلاثاء</option>
+    <option value="الأربعاء">الأربعاء</option>
+    <option value="الخميس">الخميس</option>
+   </select>
+   <select id="scheduleShiftFilter" onchange="renderSchedule()">
+    <option value="all">كل الفترات</option>
+    <option value="morning">الفترة الصباحية</option>
+    <option value="evening">الفترة المسائية</option>
+   </select>
+   <select id="scheduleStatusFilter" onchange="renderSchedule()">
+    <option value="all">كل الحالات</option>
+    <option value="present">حاضر / مغطى</option>
+    <option value="absent">غياب / تعويض</option>
+    <option value="uncovered">غير مغطى</option>
+   </select>
+   <button type="button" class="small secondary" onclick="clearScheduleSearch()">مسح البحث</button>
+  </div>
+  <div id="slipsPreviewSection" class="no-print hide">
+   <div class="row between">
+    <h3>معاينة قصاصات الحراسة لكل أستاذ (4 قصاصات في صفحة A4)</h3>
+    <button class="small success" onclick="printSlipsA4()"><svg class="ico"><use href="#i-printer"/></svg> طباعة القصاصات الآن (A4)</button>
+   </div>
+   <div id="slipsPreviewGrid" class="slips-preview-grid"></div>
+  </div>
+  <div id="teacherSlipsPrint" class="teacher-slips-print"></div>
   <div id="teacherMatrixPrint" class="teacher-matrix-print"></div>
   <div id="scheduleContent" class="no-print"><div class="empty">لم يتم إنشاء الجدول بعد. أضف الأساتذة ثم اضغط «إنشاء الجدول».</div></div>
  </div>
@@ -715,7 +959,7 @@ function createDefaultRooms() {
 
 const DEFAULT_STATE = {
   institution: '',
-  examTitle: 'جدول حراسة الاختبارات',
+  examTitle: 'ExamDuty — جدول حراسة الاختبارات',
   teachers: [],
   reserves: [],
   rooms: createDefaultRooms(),
@@ -771,11 +1015,153 @@ function countReserve(pid) {
   return state.schedule.reduce((n, d) => n + d.shifts.reduce((m, s) => m + s.assignments.filter(a => a.substituteId === pid).length, 0), 0);
 }
 
+const sortState = {
+  teacher: { col: 'index', dir: 'asc' },
+  reserve: { col: 'index', dir: 'asc' }
+};
+
+function setSort(type, col) {
+  const s = sortState[type];
+  if (s.col === col) {
+    s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    s.col = col;
+    s.dir = 'asc';
+  }
+  renderPeople(type);
+}
+
+function sortIndicator(type, col) {
+  const s = sortState[type];
+  if (s.col !== col) return '<span class="sort-ind">⇅</span>';
+  return `<span class="sort-ind">${s.dir === 'asc' ? '▲' : '▼'}</span>`;
+}
+
+function sortClass(type, col) {
+  return sortState[type].col === col ? 'sortable sorted' : 'sortable';
+}
+
+function clearSearch(type) {
+  if (type === 'teacher') {
+    const inp = document.getElementById('teacherSearch');
+    const flt = document.getElementById('teacherFilterParticip');
+    if (inp) inp.value = '';
+    if (flt) flt.value = 'all';
+  } else if (type === 'reserve') {
+    const inp = document.getElementById('reserveSearch');
+    if (inp) inp.value = '';
+  }
+  renderPeople(type);
+}
+
+function clearScheduleSearch() {
+  ['scheduleSearch'].forEach(idEl => { const el = document.getElementById(idEl); if (el) el.value = ''; });
+  ['scheduleDayFilter', 'scheduleShiftFilter', 'scheduleStatusFilter'].forEach(idEl => { const el = document.getElementById(idEl); if (el) el.value = 'all'; });
+  renderSchedule();
+}
+
+function toggleTeacherExempt(pid) {
+  const t = state.teachers.find(x => x.id === pid);
+  if (!t) return;
+  t.exempt = !t.exempt;
+  if (t.exempt && state.schedule) {
+    state.schedule.forEach(d => d.shifts.forEach(s => s.assignments.forEach(a => {
+      if (a.teacherId === pid) { a.teacherId = null; a.isAbsent = false; a.substituteId = null; }
+    })));
+  }
+  save();
+}
+
+function buildTeacherSlipsHtml() {
+  if (!state.schedule) return '';
+  const activeTeachers = state.teachers
+    .filter(t => !t.exempt)
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
+  const inst = state.institution || 'المؤسسة التعليمية';
+  const title = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
+
+  return activeTeachers.map(t => {
+    const rowsHtml = state.schedule.map(d => {
+      const mShift = d.shifts.find(s => s.key === 'morning');
+      const eShift = d.shifts.find(s => s.key === 'evening');
+
+      const formatSlot = (shiftObj) => {
+        if (!shiftObj) return '—';
+        const a = shiftObj.assignments.find(item => item.teacherId === t.id);
+        if (!a) return '—';
+        if (a.isAbsent) {
+          const sub = findReserve(a.substituteId);
+          return sub ? `قاعة ${a.room} (احتياط: ${esc(sub)})` : `قاعة ${a.room} (غياب)`;
+        }
+        return `<span class="slip-room">قاعة ${a.room}</span>`;
+      };
+
+      return `<tr>
+        <td><b>${esc(d.day)}</b></td>
+        <td>${formatSlot(mShift)}</td>
+        <td>${formatSlot(eShift)}</td>
+      </tr>`;
+    }).join('');
+
+    const totalDuty = countPrimary(t.id);
+    return `
+      <div class="duty-slip">
+        <div>
+          <div class="slip-top">
+            <div>
+              <div class="slip-teacher">${esc(t.name)}</div>
+              <div class="slip-meta">${esc(inst)} • ${esc(title)}</div>
+            </div>
+            <span class="pill blue">${totalDuty} حراسة</span>
+          </div>
+          <table class="slip-table">
+            <thead>
+              <tr>
+                <th style="width:22%">اليوم</th>
+                <th style="width:39%">الصباح (08:00–12:00)</th>
+                <th style="width:39%">المساء (13:00–17:00)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="slip-foot">
+          <span>قصاصة حراسة فردية</span>
+          <span>ExamDuty</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSlipsPreview() {
+  if (!state.schedule) { alert('يرجى إنشاء الجدول أولاً.'); return; }
+  const box = document.getElementById('slipsPreviewSection');
+  box.classList.toggle('hide');
+  if (!box.classList.contains('hide')) {
+    document.getElementById('slipsPreviewGrid').innerHTML = buildTeacherSlipsHtml();
+  }
+}
+
+function printSlipsA4() {
+  if (!state.schedule) { alert('يرجى إنشاء الجدول أولاً قبل الطباعة.'); return; }
+  renderSchedule();
+  document.getElementById('teacherSlipsPrint').innerHTML = buildTeacherSlipsHtml();
+  document.body.classList.add('print-slips');
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => document.body.classList.remove('print-slips'), 250);
+  }, 60);
+}
+
 function printPosterA3() {
   if (!state.schedule) {
     alert('يرجى إنشاء الجدول أولاً قبل الطباعة.');
     return;
   }
+  document.body.classList.remove('print-slips');
   renderSchedule();
   setTimeout(() => window.print(), 60);
 }
@@ -790,13 +1176,33 @@ function renderPeople(type) {
   }
 
   if (type === 'reserve') {
+    const q = (document.getElementById('reserveSearch')?.value || '').trim().toLowerCase();
+    const s = sortState.reserve;
+    const rows = arr
+      .map((p, origIdx) => ({ p, origIdx, subCount: countReserve(p.id) }))
+      .filter(item => !q || item.p.name.toLowerCase().includes(q) || String(item.subCount).includes(q) || String(item.origIdx + 1).includes(q))
+      .sort((a, b) => {
+        let cmp = 0;
+        if (s.col === 'name') cmp = a.p.name.localeCompare(b.p.name, 'ar');
+        else if (s.col === 'subs') cmp = a.subCount - b.subCount;
+        else cmp = a.origIdx - b.origIdx;
+        return s.dir === 'asc' ? cmp : -cmp;
+      });
+
+    if (!rows.length) { target.innerHTML = tableEmpty('لا توجد نتائج مطابقة للبحث.'); return; }
+
     target.innerHTML = `<div class="table-wrap"><table>
-      <thead><tr><th>#</th><th>الاسم</th><th>عدد مرات التعويض</th><th>الإجراءات</th></tr></thead>
-      <tbody>${arr.map((p, i) => `
+      <thead><tr>
+        <th class="${sortClass('reserve','index')}" onclick="setSort('reserve','index')"># ${sortIndicator('reserve','index')}</th>
+        <th class="${sortClass('reserve','name')}" onclick="setSort('reserve','name')">الاسم ${sortIndicator('reserve','name')}</th>
+        <th class="${sortClass('reserve','subs')}" onclick="setSort('reserve','subs')">عدد مرات التعويض ${sortIndicator('reserve','subs')}</th>
+        <th>الإجراءات</th>
+      </tr></thead>
+      <tbody>${rows.map(({ p, origIdx, subCount }) => `
         <tr>
-          <td>${i + 1}</td>
+          <td>${origIdx + 1}</td>
           <td><b>${esc(p.name)}</b></td>
-          <td><span class="pill green">${countReserve(p.id)}</span></td>
+          <td><span class="pill green">${subCount}</span></td>
           <td><div class="actions">
             <button class="small secondary" onclick="editPerson('reserve','${p.id}')"><svg class="ico"><use href="#i-edit"/></svg> تعديل</button>
             <button class="small danger" onclick="deletePerson('reserve','${p.id}')"><svg class="ico"><use href="#i-trash"/></svg> حذف</button>
@@ -806,31 +1212,72 @@ function renderPeople(type) {
     return;
   }
 
+  const q = (document.getElementById('teacherSearch')?.value || '').trim().toLowerCase();
+  const participFilter = document.getElementById('teacherFilterParticip')?.value || 'all';
+  const s = sortState.teacher;
+
+  const enriched = arr.map((p, origIdx) => {
+    const actual = countPrimary(p.id);
+    const maxVal = (p.maxAssignments !== undefined && p.maxAssignments !== null && p.maxAssignments !== '') ? Number(p.maxAssignments) : '';
+    const isExempt = Boolean(p.exempt);
+    let statusText = isExempt ? 'غير مشارك' : (maxVal !== '' ? (actual === maxVal ? 'مكتمل' : actual < maxVal ? 'متبقي' : 'تجاوز الحد') : 'تلقائي');
+    return { p, origIdx, actual, maxVal, isExempt, statusText };
+  }).filter(item => {
+    if (participFilter === 'active' && item.isExempt) return false;
+    if (participFilter === 'exempt' && !item.isExempt) return false;
+    if (!q) return true;
+    return (
+      item.p.name.toLowerCase().includes(q) ||
+      String(item.actual).includes(q) ||
+      String(item.maxVal).includes(q) ||
+      item.statusText.toLowerCase().includes(q) ||
+      String(item.origIdx + 1).includes(q)
+    );
+  }).sort((a, b) => {
+    let cmp = 0;
+    if (s.col === 'name') cmp = a.p.name.localeCompare(b.p.name, 'ar');
+    else if (s.col === 'max') cmp = (a.maxVal === '' ? 999 : a.maxVal) - (b.maxVal === '' ? 999 : b.maxVal);
+    else if (s.col === 'actual') cmp = a.actual - b.actual;
+    else if (s.col === 'status') cmp = a.statusText.localeCompare(b.statusText, 'ar');
+    else if (s.col === 'exempt') cmp = Number(a.isExempt) - Number(b.isExempt);
+    else cmp = a.origIdx - b.origIdx;
+    return s.dir === 'asc' ? cmp : -cmp;
+  });
+
+  if (!enriched.length) { target.innerHTML = tableEmpty('لا توجد نتائج مطابقة للبحث.'); return; }
+
   target.innerHTML = `<div class="table-wrap"><table>
     <thead>
       <tr>
-        <th>#</th>
-        <th>اسم الأستاذ</th>
-        <th>الحد الأقصى للتكليفات</th>
-        <th>التكليفات الفعلية في الجدول</th>
-        <th>حالة التوازن</th>
+        <th class="${sortClass('teacher','index')}" onclick="setSort('teacher','index')"># ${sortIndicator('teacher','index')}</th>
+        <th class="${sortClass('teacher','name')}" onclick="setSort('teacher','name')">اسم الأستاذ ${sortIndicator('teacher','name')}</th>
+        <th class="${sortClass('teacher','exempt')}" onclick="setSort('teacher','exempt')">المشاركة في الحراسة ${sortIndicator('teacher','exempt')}</th>
+        <th class="${sortClass('teacher','max')}" onclick="setSort('teacher','max')">الحد الأقصى للتكليفات ${sortIndicator('teacher','max')}</th>
+        <th class="${sortClass('teacher','actual')}" onclick="setSort('teacher','actual')">التكليفات الفعلية ${sortIndicator('teacher','actual')}</th>
+        <th class="${sortClass('teacher','status')}" onclick="setSort('teacher','status')">حالة التوازن ${sortIndicator('teacher','status')}</th>
         <th>الإجراءات</th>
       </tr>
     </thead>
-    <tbody>${arr.map((p, i) => {
-      const actual = countPrimary(p.id);
-      const maxVal = (p.maxAssignments !== undefined && p.maxAssignments !== null && p.maxAssignments !== '') ? Number(p.maxAssignments) : '';
+    <tbody>${enriched.map(({ p, origIdx, actual, maxVal, isExempt }) => {
       let statusBadge = `<span class="pill blue">تلقائي (${actual})</span>`;
-      if (maxVal !== '') {
+      if (isExempt) {
+        statusBadge = `<span class="pill red">لا يشارك في الحراسة</span>`;
+      } else if (maxVal !== '') {
         if (actual === maxVal) statusBadge = `<span class="pill green">مكتمل (${actual}/${maxVal})</span>`;
         else if (actual < maxVal) statusBadge = `<span class="pill orange">متبقي ${maxVal - actual} (${actual}/${maxVal})</span>`;
         else statusBadge = `<span class="pill red">تجاوز الحد (${actual}/${maxVal})</span>`;
       }
-      return `<tr>
-        <td>${i + 1}</td>
+      return `<tr class="${isExempt ? 'row-exempt' : ''}">
+        <td>${origIdx + 1}</td>
         <td><b>${esc(p.name)}</b></td>
         <td>
-          <input type="number" min="0" max="10" class="quota-input" value="${maxVal}" placeholder="تلقائي"
+          <label class="exempt-toggle ${isExempt ? 'is-exempt' : ''}" title="فعّله إذا كان الأستاذ لا يمكنه الحراسة">
+            <input type="checkbox" ${isExempt ? 'checked' : ''} onchange="toggleTeacherExempt('${p.id}')">
+            <span>${isExempt ? 'غير مشارك' : 'مشارك'}</span>
+          </label>
+        </td>
+        <td>
+          <input type="number" min="0" max="10" class="quota-input" value="${maxVal}" placeholder="تلقائي" ${isExempt ? 'disabled' : ''}
             onchange="updateTeacherQuota('${p.id}', this.value)" title="اتركه فارغاً للتوزيع التلقائي">
         </td>
         <td><b>${actual}</b> حراسة</td>
@@ -857,11 +1304,12 @@ function updateTeacherQuota(pid, val) {
 }
 
 function autoBalanceQuotas() {
-  if (!state.teachers.length) { alert('أضف الأساتذة أولاً.'); return; }
+  const eligibleForBalance = state.teachers.filter(t => !t.exempt);
+  if (!eligibleForBalance.length) { alert('لا يوجد أساتذة مشاركون في الحراسة.'); return; }
   const totalSlots = (getMorningRooms().length + getEveningRooms().length) * DAYS.length;
-  const base = Math.floor(totalSlots / state.teachers.length);
-  const rem = totalSlots % state.teachers.length;
-  state.teachers.forEach((t, idx) => {
+  const base = Math.floor(totalSlots / eligibleForBalance.length);
+  const rem = totalSlots % eligibleForBalance.length;
+  eligibleForBalance.forEach((t, idx) => {
     t.maxAssignments = base + (idx < rem ? 1 : 0);
   });
   save();
@@ -968,7 +1416,27 @@ function renderRooms() {
   document.getElementById('roomSummaryMorning').textContent = `صباحاً: ${mCount} قاعة نشطة`;
   document.getElementById('roomSummaryEvening').textContent = `مساءً: ${eCount} قاعة نشطة`;
 
-  document.getElementById('roomList').innerHTML = state.rooms.length ? state.rooms.map(r => `
+  const q = (document.getElementById('roomSearch')?.value || '').trim().toLowerCase();
+  const sortMode = document.getElementById('roomSortSelect')?.value || 'num-asc';
+  const shiftFilter = document.getElementById('roomShiftFilter')?.value || 'all';
+
+  let list = state.rooms.filter(r => {
+    if (shiftFilter === 'morning' && !r.morning) return false;
+    if (shiftFilter === 'evening' && !r.evening) return false;
+    if (shiftFilter === 'both' && !(r.morning && r.evening)) return false;
+    if (!q) return true;
+    const label = `قاعة ${r.num}`.toLowerCase();
+    return String(r.num).includes(q) || label.includes(q);
+  });
+
+  list = list.slice().sort((a, b) => {
+    if (sortMode === 'num-desc') return b.num - a.num;
+    if (sortMode === 'morning-first') return (Number(b.morning) - Number(a.morning)) || (a.num - b.num);
+    if (sortMode === 'evening-first') return (Number(b.evening) - Number(a.evening)) || (a.num - b.num);
+    return a.num - b.num;
+  });
+
+  document.getElementById('roomList').innerHTML = list.length ? list.map(r => `
     <div class="room-card-item">
       <div class="row between">
         <b style="font-size:15px;color:#1e3a8a">قاعة ${r.num}</b>
@@ -991,12 +1459,13 @@ function renderRooms() {
 
 /* --- خوارزمية التوزيع الذكي وإعادة البرمجة التلقائية --- */
 function generateSchedule(shuffleMode = false) {
-  if (!state.teachers.length) { alert('أضف الأساتذة الأساسيين أولاً.'); go('teachers'); return; }
+  const eligibleTeachers = state.teachers.filter(t => !t.exempt);
+  if (!eligibleTeachers.length) { alert('لا يوجد أساتذة مشاركون في الحراسة (تحقق من خانة المشاركة في الحراسة).'); go('teachers'); return; }
   const mRooms = getMorningRooms();
   const eRooms = getEveningRooms();
   if (!mRooms.length && !eRooms.length) { alert('فعّل قاعة واحدة على الأقل في الفترة الصباحية أو المسائية.'); go('rooms'); return; }
 
-  let ordered = [...state.teachers];
+  let ordered = [...eligibleTeachers];
   if (shuffleMode) {
     for (let i = ordered.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -1175,18 +1644,49 @@ function renderSchedule() {
   </div>`;
 
   document.getElementById('printInstitution').textContent = state.institution || 'المؤسسة التعليمية';
-  document.getElementById('printTitle').textContent = state.examTitle || 'جدول حراسة الاختبارات';
+  document.getElementById('printTitle').textContent = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
 
-  const dayCards = state.schedule.map((d, di) => `
-    <article class="day-card">
-      <div class="day-head">
-        <h3>${esc(d.day)}</h3>
-        <span class="pill blue">اليوم ${di + 1} • ${d.shifts[0].assignments.length + d.shifts[1].assignments.length} قاعة</span>
-      </div>
-      ${d.shifts.map(s => `
+  const schedQ = (document.getElementById('scheduleSearch')?.value || '').trim().toLowerCase();
+  const dayFilter = document.getElementById('scheduleDayFilter')?.value || 'all';
+  const shiftFilter = document.getElementById('scheduleShiftFilter')?.value || 'all';
+  const statusFilter = document.getElementById('scheduleStatusFilter')?.value || 'all';
+
+  const dayCards = state.schedule
+    .filter(d => dayFilter === 'all' || d.day === dayFilter)
+    .map((d) => {
+      const di = state.schedule.findIndex(x => x.day === d.day);
+      const shiftsHtml = d.shifts
+        .filter(s => shiftFilter === 'all' || s.key === shiftFilter)
+        .map(s => {
+          const filteredItems = s.assignments
+            .map((a, ai) => ({ a, ai }))
+            .filter(({ a }) => {
+              const mainName = findTeacher(a.teacherId);
+              const subName = findReserve(a.substituteId);
+              const isUncovered = !a.teacherId;
+              const isSub = Boolean(a.isAbsent || a.substituteId);
+
+              if (statusFilter === 'uncovered' && !isUncovered) return false;
+              if (statusFilter === 'absent' && !isSub) return false;
+              if (statusFilter === 'present' && (isUncovered || isSub)) return false;
+
+              if (!schedQ) return true;
+              const hay = [
+                d.day, s.name, s.time,
+                `قاعة ${a.room}`, String(a.room),
+                mainName, subName,
+                a.isAbsent ? 'غياب' : 'حاضر',
+                isUncovered ? 'غير محدد' : ''
+              ].join(' ').toLowerCase();
+              return hay.includes(schedQ);
+            });
+
+          if (!filteredItems.length) return '';
+
+          return `
         <section class="shift-block">
           <div class="shift-title ${s.key === 'morning' ? 'morning-bar' : 'evening-bar'}">
-            <span>${s.name} (${s.assignments.length} قاعة)</span>
+            <span>${s.name} (${filteredItems.length} قاعة)</span>
             <span>${s.time}</span>
           </div>
           <div class="table-wrap">
@@ -1200,7 +1700,7 @@ function renderSchedule() {
                 </tr>
               </thead>
               <tbody>
-                ${s.assignments.map((a, ai) => {
+                ${filteredItems.map(({ a, ai }) => {
                   const sub = findReserve(a.substituteId);
                   return `<tr>
                     <td><span class="pill purple">قاعة ${a.room}</span></td>
@@ -1228,9 +1728,24 @@ function renderSchedule() {
             </table>
           </div>
         </section>
-      `).join('')}
+      `;
+        }).filter(Boolean).join('');
+
+      if (!shiftsHtml) return '';
+      return `
+    <article class="day-card">
+      <div class="day-head">
+        <h3>${esc(d.day)}</h3>
+        <span class="pill blue">اليوم ${di + 1} • ${d.shifts[0].assignments.length + d.shifts[1].assignments.length} قاعة</span>
+      </div>
+      ${shiftsHtml}
     </article>
-  `);
+  `;
+    }).filter(Boolean);
+
+  if (!dayCards.length) {
+    dayCards.push(tableEmpty('لا توجد نتائج مطابقة لمعايير البحث الحالية في الجدول.'));
+  }
 
   /* بناء جدول الطباعة الوحيد (جدول الأساتذة مع التوقيت ورقم القاعة فقط) */
   const slots = [];
@@ -1256,7 +1771,7 @@ function renderSchedule() {
     return `<tr><td class="teacher-name">${idx + 1}. ${esc(t.name)}</td>${cells}</tr>`;
   }).join('');
 
-  const headers = slots.map(x => `<th>${esc(x.day)}<br>${esc(x.shift)}<br><small>${esc(x.time)}</small></th>`).join('');
+  const headers = slots.map(x => `<th><span class="th-day">${esc(x.day)}</span><span class="th-shift">${esc(x.shift)}</span><span class="th-time">${esc(x.time)}</span></th>`).join('');
   document.getElementById('teacherMatrixPrint').innerHTML = `
     <div class="matrix-legend">توضح كل خانة رقم القاعة المخصصة للأستاذ في اليوم والتوقيت المحددين — العلامة (—) تعني عدم وجود حراسة</div>
     <table>
@@ -1271,6 +1786,10 @@ function renderSchedule() {
   `;
 
   content.innerHTML = `<div class="day-grid">${dayCards.join('')}</div>`;
+  const slipsSec = document.getElementById('slipsPreviewSection');
+  if (slipsSec && !slipsSec.classList.contains('hide')) {
+    document.getElementById('slipsPreviewGrid').innerHTML = buildTeacherSlipsHtml();
+  }
 }
 
 function renderAll() {
@@ -1302,12 +1821,12 @@ function renderAll() {
   renderRooms();
   renderSchedule();
   document.getElementById('institution').value = state.institution || '';
-  document.getElementById('examTitle').value = state.examTitle || 'جدول حراسة الاختبارات';
+  document.getElementById('examTitle').value = state.examTitle || 'ExamDuty — جدول حراسة الاختبارات';
 }
 
 function saveSettings() {
   state.institution = document.getElementById('institution').value.trim();
-  state.examTitle = document.getElementById('examTitle').value.trim() || 'جدول حراسة الاختبارات';
+  state.examTitle = document.getElementById('examTitle').value.trim() || 'ExamDuty — جدول حراسة الاختبارات';
   save();
   alert('تم حفظ الإعدادات.');
 }
@@ -1489,4 +2008,5 @@ document.getElementById('teacherExcelFile').addEventListener('change', async e =
 renderAll();
 </script>
 </body>
+</html>
 </html>
